@@ -88,15 +88,11 @@ export default function BoardModalForm({
     if ((!imageFile && !imageUrl) || !boardId) return;
     if (imageFile) {
       resizeImage(imageFile, 1920, 1080, async (resizedDataUrl) => {
-        await saveImage({
-          boardId,
-          imageUrl: resizedDataUrl,
-          existentFileName: board?.imageUrl,
-        });
+        await saveImage({ boardId, imageUrl: resizedDataUrl });
         router.refresh();
       });
     } else {
-      await saveImage({ boardId, imageUrl, existentFileName: board?.imageUrl });
+      await saveImage({ boardId, imageUrl });
       router.refresh();
     }
   }
@@ -183,7 +179,7 @@ export default function BoardModalForm({
             onDeleteImage={
               board?.id && board.imageUrl
                 ? async () => {
-                    await deleteImage(board.id, board.imageUrl);
+                    await deleteImage(board.id);
                     router.refresh();
                   }
                 : undefined

@@ -38,13 +38,19 @@ export function generateFileFromBase64(base64String: string): {
   return { fileName, buffer, ext, contentLength };
 }
 
+// True when a local path resolves inside STORAGE_PATH (blocks traversal to app/system files).
+export function isInStorage(filePath: string): boolean {
+  const root = path.resolve(process.env.STORAGE_PATH ?? './storage');
+  return path.resolve(filePath).startsWith(root + path.sep);
+}
+
 export function removeFile(filePath?: string | null) {
   try {
     if (!filePath || filePath.startsWith('data:') || filePath.startsWith('http')) return true;
-    if (filePath && fs.existsSync(filePath)) {
-      fs.unlinkSync(filePath);
-    } else if (filePath?.startsWith('S3')) {
+    if (filePath.startsWith('S3-')) {
       deleteFileS3(filePath).catch((error) => console.error(error));
+    } else if (isInStorage(filePath) && fs.existsSync(filePath)) {
+      fs.unlinkSync(filePath);
     }
     return true;
   } catch (error) {

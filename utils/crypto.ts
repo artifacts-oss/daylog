@@ -4,7 +4,7 @@ import {
   encodeHexLowerCase,
 } from '@oslojs/encoding';
 import bcrypt from 'bcryptjs';
-import { createHash } from 'crypto';
+import { createHash, createHmac, timingSafeEqual } from 'crypto';
 
 export function encodeBase32(bytes: Uint8Array) {
   return encodeBase32LowerCaseNoPadding(bytes);
@@ -31,4 +31,20 @@ export function signPasswordLegacy(password: string): string {
   return createHash('sha256')
     .update(password, 'utf8')
     .digest('hex');
+}
+
+// Share password cookie value: keyed by the stored password hash, so visitors cannot forge it
+// and changing the share password invalidates every issued cookie.
+export function shareAuthToken(shareId: string, passwordHash: string): string {
+  return createHmac('sha256', passwordHash).update(shareId).digest('hex');
+}
+
+export function isValidShareAuth(
+  cookieValue: string | undefined,
+  share: { id: string; password: string | null },
+): boolean {
+  if (!cookieValue || !share.password) return false;
+  const expected = Buffer.from(shareAuthToken(share.id, share.password));
+  const actual = Buffer.from(cookieValue);
+  return actual.length === expected.length && timingSafeEqual(actual, expected);
 }

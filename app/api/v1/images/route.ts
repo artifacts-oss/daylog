@@ -3,6 +3,7 @@ import fs from 'fs';
 import { NextRequest } from 'next/server';
 import sharp from 'sharp';
 import { canAccessFile, findAttachment, isImageMimeType, sanitizeDispositionFilename } from '@/utils/fileAccess';
+import { isInStorage } from '@/utils/storage';
 
 export async function GET(req: NextRequest) {
   const { user } = await getCurrentSession(req);
@@ -14,7 +15,7 @@ export async function GET(req: NextRequest) {
   const searchParams = req.nextUrl.searchParams;
   const filePath = searchParams.get('filePath');
 
-  if (!filePath || typeof filePath !== 'string') {
+  if (!filePath || typeof filePath !== 'string' || !isInStorage(filePath)) {
     return Response.json({ error: 'Invalid file path' }, { status: 400 });
   }
 

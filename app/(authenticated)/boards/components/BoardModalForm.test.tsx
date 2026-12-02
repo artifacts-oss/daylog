@@ -195,7 +195,6 @@ describe('BoardModalForm', () => {
       expect(mocks.saveImage).toHaveBeenCalledWith({
         boardId: 1,
         imageUrl: 'resizedDataUrl',
-        existentFileName: 'test.jpg',
       });
     });
   });
@@ -221,7 +220,7 @@ describe('BoardModalForm', () => {
     fireEvent.click(screen.getByText('Update'));
 
     await waitFor(() => {
-      expect(mocks.deleteImage).toHaveBeenCalledWith(1, 'test.jpg');
+      expect(mocks.deleteImage).toHaveBeenCalledWith(1);
     });
   });
 });

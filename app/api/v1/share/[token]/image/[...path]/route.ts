@@ -6,6 +6,7 @@ import path from 'path';
 import { cookies } from 'next/headers';
 import * as S3 from '@aws-sdk/client-s3';
 import { s3Client } from '@/app/api/v1/storage/lib/s3Client';
+import { isValidShareAuth } from '@/utils/crypto';
 import { findAttachment, isImageMimeType, sanitizeDispositionFilename } from '@/utils/fileAccess';
 
 export async function GET(
@@ -30,12 +31,8 @@ export async function GET(
   }
 
   // Check password protection
-  if (share.password) {
-    const isAuthorized =
-      cookieStore.get(`share_auth_${token}`)?.value === 'authorized';
-    if (!isAuthorized) {
-      return Response.json({ error: 'Password required' }, { status: 403 });
-    }
+  if (share.password && !isValidShareAuth(cookieStore.get(`share_auth_${token}`)?.value, share)) {
+    return Response.json({ error: 'Password required' }, { status: 403 });
   }
 
   const pathSegments = pathSegmentsArr.join('/');

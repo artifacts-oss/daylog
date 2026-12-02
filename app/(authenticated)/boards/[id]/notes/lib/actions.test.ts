@@ -132,6 +132,18 @@ describe('Note Actions', () => {
     });
   });
 
+  it('should not let the client set imageUrl or boardsId on update', async () => {
+    prismaMock.note.findFirst.mockResolvedValue({ id: 1 } as Note);
+    prismaMock.note.findUnique.mockResolvedValue({ id: 1 } as Note);
+    prismaMock.note.update.mockResolvedValue({ id: 1 } as Note);
+
+    await updateNote({ id: 1, title: 'T', imageUrl: '/etc/passwd', boardsId: 9 } as Note);
+
+    const data = prismaMock.note.update.mock.calls[0][0].data;
+    expect(data).not.toHaveProperty('imageUrl');
+    expect(data).not.toHaveProperty('boardsId');
+  });
+
   it('should revalidate notes routes on update', async () => {
     const note: Partial<Note> = {
       id: 1,

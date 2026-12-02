@@ -71,8 +71,9 @@ export async function updateNote(note: Note): Promise<Note | null> {
   })();
   const newContentPlain = note.content ?? '';
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { id, boards, boardsId, ...updateData } = note as NoteWithBoards;
+  const { id, boardsId, title, content, favorite } = note;
+  // Only user-editable fields: imageUrl/boardsId from the client must never reach the row.
+  const updateData = { title, content, favorite };
   const dataToSave = key ? encryptNoteFields(updateData, key) : updateData;
 
   const updatedNote = await prisma.note.update({

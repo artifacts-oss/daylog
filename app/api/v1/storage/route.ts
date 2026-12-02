@@ -21,7 +21,8 @@ export async function GET(req: NextRequest) {
 
     const key = req.nextUrl.searchParams.get('key') || '';
 
-    if (!key) {
+    // Uploaded objects are always stored as S3-<uuid>.<ext>; anything else is not ours to serve.
+    if (!key.startsWith('S3-')) {
       return new Response('Key is required', { status: 400 });
     }
 
