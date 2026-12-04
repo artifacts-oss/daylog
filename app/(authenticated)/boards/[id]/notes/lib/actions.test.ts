@@ -1,5 +1,5 @@
 import { prisma } from '@/prisma/client';
-import { Board, Note, Picture } from '@/prisma/generated/client';
+import { Board, Note, Picture, Share } from '@/prisma/generated/client';
 import { prismaMock } from '@/prisma/singleton';
 import { removeFile, saveBase64File } from '@/utils/storage';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,6 +14,7 @@ import {
   getPictures,
   moveNote,
   renameNote,
+  saveAttachment,
   saveImage,
   savePicture,
   updateNote,
@@ -514,5 +515,33 @@ describe('Note Actions', () => {
     expect(prisma.picture.findMany).toHaveBeenCalledWith({
       where: { notesId: noteId },
     });
+  });
+
+  it('does not treat a board-less note as owned by any board of the user', async () => {
+    prismaMock.note.findUnique.mockResolvedValue({ id: 7, boardsId: null } as Note);
+    prismaMock.board.findFirst.mockResolvedValue({ id: 1 } as Board);
+    prismaMock.share.findFirst.mockResolvedValue(null);
+
+    const result = await getPictures(7);
+
+    expect(result).toEqual([]);
+    expect(prisma.board.findFirst).not.toHaveBeenCalled();
+    expect(prisma.picture.findMany).not.toHaveBeenCalled();
+  });
+
+  it('rejects attachments whose data URL MIME type is not whitelisted', async () => {
+    prismaMock.note.findUnique.mockResolvedValue({ id: 1, boardsId: 1 } as Note);
+    prismaMock.board.findFirst.mockResolvedValue({ id: 1 } as Board);
+    prismaMock.share.findFirst.mockResolvedValue({ id: 's' } as Share);
+
+    const result = await saveAttachment({
+      noteId: 1,
+      fileName: 'report.pdf',
+      fileDataUrl: 'data:text/html;base64,PHNjcmlwdD48L3NjcmlwdD4=',
+    });
+
+    expect(result).toEqual({ success: false, error: 'File type "text/html" is not allowed.' });
+    expect(mocks.saveBase64File).not.toHaveBeenCalled();
+    expect(prisma.attachment.create).not.toHaveBeenCalled();
   });
 });

@@ -2,7 +2,7 @@ import { getCurrentSession } from '@/app/login/lib/actions';
 import fs from 'fs';
 import { NextRequest } from 'next/server';
 import sharp from 'sharp';
-import { canAccessFile, findAttachment, isImageMimeType, sanitizeDispositionFilename } from '@/utils/fileAccess';
+import { attachmentHeaders, canAccessFile, findAttachment, isImageMimeType } from '@/utils/fileAccess';
 import { isInStorage } from '@/utils/storage';
 
 export async function GET(req: NextRequest) {
@@ -36,11 +36,7 @@ export async function GET(req: NextRequest) {
   const attachment = await findAttachment(filePath);
   if (attachment && !isImageMimeType(attachment.mimeType)) {
     return new Response(buffer as BodyInit, {
-      headers: {
-        'Content-Type': attachment.mimeType || 'application/octet-stream',
-        'Content-Length': buffer.length.toString(),
-        'Content-Disposition': `inline; filename="${sanitizeDispositionFilename(attachment.fileName)}"`,
-      },
+      headers: attachmentHeaders(attachment, buffer.length),
     });
   }
 

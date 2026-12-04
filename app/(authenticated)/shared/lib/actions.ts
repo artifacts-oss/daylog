@@ -115,7 +115,7 @@ export async function createShare(data: {
     expiresAt: true,
     oneTime: true,
     scope: true,
-    password: true,
+    // password is deliberately not selected: the hash keys the share-auth cookie and must not reach the client.
     createdAt: true,
     updatedAt: true,
   } as const;
@@ -465,6 +465,9 @@ export async function getEntityPublicShare(
 ): Promise<{ id: string; snapshotUpdatedAt: Date | null } | null> {
   const { user } = await getCurrentSession();
   if (!user) return null;
+
+  // Server actions are callable by any signed-in user: only the owner may look up the link token.
+  if (!(await isShareOwner({ entityType, entityId }, user))) return null;
 
   const share = await prisma.share.findFirst({
     where: { entityType, entityId, scope: 'PUBLIC' },

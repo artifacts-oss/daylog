@@ -175,8 +175,8 @@ export async function getBoardForNoteRecipient(noteId: number): Promise<Board | 
   });
   if (!hasAccess) return null;
   const note = await prisma.note.findUnique({ where: { id: noteId }, select: { boardsId: true } });
-  if (!note) return null;
-  const board = await prisma.board.findUnique({ where: { id: note.boardsId ?? undefined } });
+  if (note?.boardsId == null) return null;
+  const board = await prisma.board.findUnique({ where: { id: note.boardsId } });
   if (!board || !user.encryptionEnabled) return board;
   const key = await getCurrentSessionKey();
   if (!key) return board;

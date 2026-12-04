@@ -224,8 +224,9 @@ describe('getEntityPublicShare', () => {
     mocks.getCurrentSession.mockResolvedValue({ user });
   });
 
-  it('returns the public share of an entity', async () => {
+  it('returns the public share of an entity the user owns', async () => {
     const share = { id: 's1', snapshotUpdatedAt: new Date() };
+    prismaMock.note.findFirst.mockResolvedValue({ id: 101 } as Note);
     prismaMock.share.findFirst.mockResolvedValue(share as Share);
 
     const result = await getEntityPublicShare('NOTE', 101);
@@ -237,7 +238,21 @@ describe('getEntityPublicShare', () => {
     });
   });
 
+  it("returns null for another user's entity without revealing the token", async () => {
+    prismaMock.note.findFirst.mockResolvedValue(null);
+    prismaMock.share.findFirst.mockResolvedValue({ id: 's1', snapshotUpdatedAt: null } as Share);
+
+    const result = await getEntityPublicShare('NOTE', 101);
+
+    expect(result).toBeNull();
+    expect(prismaMock.note.findFirst).toHaveBeenCalledWith({
+      where: { id: 101, boards: { userId: user.id } },
+    });
+    expect(prismaMock.share.findFirst).not.toHaveBeenCalled();
+  });
+
   it('returns null when there is no public share', async () => {
+    prismaMock.board.findFirst.mockResolvedValue({ id: 5 } as Board);
     prismaMock.share.findFirst.mockResolvedValue(null);
 
     const result = await getEntityPublicShare('BOARD', 5);

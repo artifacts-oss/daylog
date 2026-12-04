@@ -3,6 +3,7 @@ import { prisma } from '@/prisma/client';
 import { decryptBoardFields, decryptNoteFields, getSessionEncryptionKey } from '@/utils/encryption';
 import { isUrl } from '@/utils/text';
 import { assertSafeRemoteUrl } from '@/utils/ssrf';
+import { isInStorage } from '@/utils/storage';
 import * as S3 from '@aws-sdk/client-s3';
 import { s3Client } from '../storage/lib/s3Client';
 import JSZip from 'jszip';
@@ -47,11 +48,12 @@ async function addImageToZip(
       if (!body) return imageUrl;
       zip.file(zipPath, Buffer.from(body));
       return zipPath;
-    } else {
+    } else if (isInStorage(imageUrl)) {
       const buffer = fs.readFileSync(imageUrl);
       zip.file(zipPath, buffer);
       return zipPath;
     }
+    return imageUrl;
   } catch {
     return imageUrl;
   }

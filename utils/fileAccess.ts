@@ -1,5 +1,6 @@
 import { prisma } from '@/prisma/client';
 import { Attachment } from '@/prisma/generated/client';
+import { SECURITY_CONFIG } from '@/config/security';
 
 // Checks whether the current user (owner or share recipient) may access a
 // stored file reference (Note/Board cover, Picture or Attachment).
@@ -70,4 +71,26 @@ export function isImageMimeType(mimeType: string): boolean {
 // Generates a safe Content-Disposition filename (no path separators).
 export function sanitizeDispositionFilename(fileName: string): string {
   return fileName.replace(/[\\/]/g, '_').replace(/[^\w.\- ]+/g, '');
+}
+
+export function isAllowedAttachmentMimeType(mimeType: string): boolean {
+  return SECURITY_CONFIG.FILE_UPLOAD.ALLOWED_MIME_TYPES.includes(mimeType);
+}
+
+// Response headers for serving a stored attachment. The stored MIME type comes from the
+// uploader, so anything off the whitelist (e.g. text/html, image/svg+xml) is served as an
+// opaque download type, and nosniff stops the browser from rendering it as HTML anyway.
+export function attachmentHeaders(
+  attachment: Pick<Attachment, 'mimeType' | 'fileName'>,
+  contentLength: number,
+): Record<string, string> {
+  const contentType = isAllowedAttachmentMimeType(attachment.mimeType)
+    ? attachment.mimeType
+    : 'application/octet-stream';
+  return {
+    'Content-Type': contentType,
+    'Content-Length': contentLength.toString(),
+    'Content-Disposition': `inline; filename="${sanitizeDispositionFilename(attachment.fileName)}"`,
+    'X-Content-Type-Options': 'nosniff',
+  };
 }

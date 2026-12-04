@@ -3,7 +3,7 @@ import * as S3 from '@aws-sdk/client-s3';
 import { NextRequest } from 'next/server';
 import { s3Client } from './lib/s3Client';
 import sharp from 'sharp';
-import { canAccessFile, findAttachment, isImageMimeType, sanitizeDispositionFilename } from '@/utils/fileAccess';
+import { attachmentHeaders, canAccessFile, findAttachment, isImageMimeType } from '@/utils/fileAccess';
 
 export async function GET(req: NextRequest) {
   try {
@@ -45,11 +45,7 @@ export async function GET(req: NextRequest) {
     if (attachment && !isImageMimeType(attachment.mimeType)) {
       return new Response(buffer as BodyInit, {
         status: 200,
-        headers: {
-          'Content-Type': attachment.mimeType || 'application/octet-stream',
-          'Content-Length': buffer.length.toString(),
-          'Content-Disposition': `inline; filename="${sanitizeDispositionFilename(attachment.fileName)}"`,
-        },
+        headers: attachmentHeaders(attachment, buffer.length),
       });
     }
 
