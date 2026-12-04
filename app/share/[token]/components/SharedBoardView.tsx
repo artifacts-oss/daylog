@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTheme } from 'next-themes';
 import Image from 'next/image';
 import NavThemeToggle from '@/components/NavThemeToggle';
@@ -36,6 +36,15 @@ interface SharedBoardViewProps {
 export default function SharedBoardView({ board, token }: SharedBoardViewProps) {
   const { theme } = useTheme();
   const [selectedNote, setSelectedNote] = useState<SharedNote | null>(null);
+
+  // Snapshots keep the board's original note order; always show newest first.
+  const notes = useMemo(
+    () =>
+      [...board.notes].sort(
+        (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime(),
+      ),
+    [board.notes],
+  );
 
   const getSharedImageUrl = (originalPath: string | null) => {
     if (!originalPath) return '';
@@ -90,13 +99,13 @@ export default function SharedBoardView({ board, token }: SharedBoardViewProps) 
         </div>
       </header>
 
-      {/* Masonry Content */}
+      {/* Notes Grid: row-major so the newest notes read left to right and every column is used */}
       <div className="max-w-7xl mx-auto px-6 md:px-12 pt-16">
-        <div className="masonry-container gap-6">
-          {board.notes.map((note) => (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6" data-testid="shared-board-notes">
+          {notes.map((note) => (
             <div 
               key={note.id} 
-              className="masonry-item mb-6 group cursor-pointer" 
+              className="group cursor-pointer" 
               onClick={() => setSelectedNote(note)}
               onKeyDown={(e) => {
                 if (e.key === 'Enter' || e.key === ' ') {
@@ -107,7 +116,7 @@ export default function SharedBoardView({ board, token }: SharedBoardViewProps) 
               role="button"
               tabIndex={0}
             >
-              <div className="relative flex flex-col rounded-[24px] border border-border bg-card hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 overflow-hidden shadow-sm">
+              <div className="relative flex h-full flex-col rounded-[24px] border border-border bg-card hover:shadow-2xl hover:-translate-y-1 transition-all duration-500 overflow-hidden shadow-sm">
                 {note.imageUrl && (
                   <div className="relative aspect-video overflow-hidden">
                     <Image
@@ -119,7 +128,7 @@ export default function SharedBoardView({ board, token }: SharedBoardViewProps) 
                   </div>
                 )}
                 
-                <div className="p-6 space-y-4">
+                <div className="flex flex-1 flex-col p-6 gap-4">
                   <div className="space-y-2">
                     <h3 className="text-xl font-bold text-foreground leading-tight tracking-tight">
                       {note.title}
@@ -129,7 +138,7 @@ export default function SharedBoardView({ board, token }: SharedBoardViewProps) 
                     </p>
                   </div>
                   
-                  <div className="pt-4 border-t border-border/50">
+                  <div className="mt-auto pt-4 border-t border-border/50">
                     <span className="text-[10px] font-black uppercase tracking-[0.2em] text-muted-foreground/40">
                       {new Date(note.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}
                     </span>

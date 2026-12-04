@@ -102,7 +102,7 @@ export default async function PublicSharePage({
         where: { id: share.entityId },
         include: {
           user: userSelect,
-          notes: { include: { pictures: true } },
+          notes: { include: { pictures: true }, orderBy: { createdAt: 'desc' } },
         },
       });
     }

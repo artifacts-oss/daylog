@@ -67,6 +67,15 @@ describe('SharedBoardView', () => {
     expect(screen.getByText('2')).toBeInTheDocument();
   });
 
+  it('renders notes newest first in a grid', () => {
+    render(<SharedBoardView board={mockBoard} token="test-token" />);
+
+    const grid = screen.getByTestId('shared-board-notes');
+    expect(grid.className).toContain('grid');
+    const titles = Array.from(grid.querySelectorAll('h3')).map((h) => h.textContent);
+    expect(titles).toEqual(['Note 2', 'Note 1']);
+  });
+
   it('renders list of notes', () => {
     render(<SharedBoardView board={mockBoard} token="test-token" />);
 
