@@ -5,6 +5,8 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
 
 const nextConfig: NextConfig = {
+  // Lets the security E2E suite run its own dev server next to `npm run dev`.
+  distDir: process.env.NEXT_DIST_DIR || '.next',
   output: 'standalone',
   images: {
     remotePatterns: [

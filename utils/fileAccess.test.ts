@@ -2,8 +2,10 @@ import { Attachment, Board, Note, Picture, Share } from '@/prisma/generated/clie
 import { prismaMock } from '@/prisma/singleton';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
+  attachmentHeaders,
   canAccessFile,
   findAttachment,
+  isAllowedAttachmentMimeType,
   isImageMimeType,
   sanitizeDispositionFilename,
 } from './fileAccess';
@@ -105,5 +107,35 @@ describe('sanitizeDispositionFilename', () => {
 
   it('keeps letters, digits, dots, hyphens and spaces', () => {
     expect(sanitizeDispositionFilename('My File-2.tar.gz')).toBe('My File-2.tar.gz');
+  });
+});
+
+describe('isAllowedAttachmentMimeType', () => {
+  it('accepts whitelisted document types', () => {
+    expect(isAllowedAttachmentMimeType('application/pdf')).toBe(true);
+    expect(isAllowedAttachmentMimeType('text/plain')).toBe(true);
+  });
+
+  it('rejects types the browser would render as active content', () => {
+    expect(isAllowedAttachmentMimeType('text/html')).toBe(false);
+    expect(isAllowedAttachmentMimeType('image/svg+xml')).toBe(false);
+    expect(isAllowedAttachmentMimeType('application/xhtml+xml')).toBe(false);
+  });
+});
+
+describe('attachmentHeaders', () => {
+  it('echoes a whitelisted MIME type with nosniff', () => {
+    const headers = attachmentHeaders({ mimeType: 'application/pdf', fileName: 'a/b.pdf' }, 10);
+    expect(headers).toEqual({
+      'Content-Type': 'application/pdf',
+      'Content-Length': '10',
+      'Content-Disposition': 'inline; filename="a_b.pdf"',
+      'X-Content-Type-Options': 'nosniff',
+    });
+  });
+
+  it('serves a non-whitelisted stored MIME type as an opaque download type', () => {
+    const headers = attachmentHeaders({ mimeType: 'text/html', fileName: 'x.pdf' }, 1);
+    expect(headers['Content-Type']).toBe('application/octet-stream');
   });
 });

@@ -6,6 +6,7 @@ import { prisma } from '@/prisma/client';
 import { Note, Picture, Attachment, Prisma } from '@/prisma/generated/client';
 import { saveAndGetImageFile } from '@/utils/file';
 import { removeFile, generateFileFromBase64 } from '@/utils/storage';
+import { isAllowedAttachmentMimeType } from '@/utils/fileAccess';
 import { isBase64, isUrl } from '@/utils/text';
 import { SECURITY_CONFIG } from '@/config/security';
 import { encryptNoteFields, decryptNoteFields, decryptBoardFields, encryptField, decryptField } from '@/utils/encryption';
@@ -71,8 +72,9 @@ export async function updateNote(note: Note): Promise<Note | null> {
   })();
   const newContentPlain = note.content ?? '';
 
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const { id, boards, boardsId, ...updateData } = note as NoteWithBoards;
+  const { id, boardsId, title, content, favorite } = note;
+  // Only user-editable fields: imageUrl/boardsId from the client must never reach the row.
+  const updateData = { title, content, favorite };
   const dataToSave = key ? encryptNoteFields(updateData, key) : updateData;
 
   const updatedNote = await prisma.note.update({
@@ -484,7 +486,15 @@ export async function saveAttachment({
     const note = await getNoteWithAccess(noteId, user.id);
     if (!note) return { success: false, error: 'Note not found' };
 
+    // The MIME type is client-controlled and echoed as Content-Type when the file is served:
+    // whitelist it so e.g. text/html cannot hide behind an allowed extension (stored XSS).
     const mimeType = fileDataUrl.slice(5, fileDataUrl.indexOf(';base64,'));
+    if (!isAllowedAttachmentMimeType(mimeType)) {
+      return {
+        success: false,
+        error: `File type "${mimeType}" is not allowed.`,
+      };
+    }
     const urlKeyOrPath = await saveAndGetImageFile(fileDataUrl);
 
     if (!urlKeyOrPath) {
@@ -566,7 +576,9 @@ export async function getAttachments(noteId: number): Promise<Attachment[]> {
 async function getNoteWithAccess(noteId: number, userId: number) {
   const note = await prisma.note.findUnique({ where: { id: noteId } });
   if (!note) return null;
-  const isOwner = await prisma.board.findFirst({ where: { id: note.boardsId ?? undefined, userId } });
+  // A null boardsId must not become `id: undefined`, which would match any board the user owns.
+  const isOwner = note.boardsId !== null
+    && await prisma.board.findFirst({ where: { id: note.boardsId, userId } });
   if (isOwner) return note;
   const hasEditShare = await prisma.share.findFirst({
     where: { entityType: 'NOTE', entityId: noteId, canEdit: true, scope: 'SPECIFIC', recipients: { some: { userId } } },
@@ -722,9 +734,9 @@ export async function restoreToVersion(
     // with their own encryption enabled must not use their key here.
     let key: Buffer | null = null;
     if (user.encryptionEnabled) {
-      const ownerBoard = await prisma.board.findFirst({
-        where: { id: note.boardsId ?? undefined, userId: user.id },
-      });
+      const ownerBoard = note.boardsId !== null
+        ? await prisma.board.findFirst({ where: { id: note.boardsId, userId: user.id } })
+        : null;
       key = ownerBoard ? await getCurrentSessionKey() : null;
     }
 

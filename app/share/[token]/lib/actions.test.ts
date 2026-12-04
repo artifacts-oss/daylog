@@ -14,6 +14,7 @@ vi.mock('@/prisma/client', () => ({
 
 vi.mock('@/utils/crypto', () => ({
   verifyPassword: vi.fn(),
+  shareAuthToken: vi.fn(() => 'signed-value'),
 }));
 
 vi.mock('next/headers', () => ({
@@ -59,7 +60,7 @@ describe('verifySharePassword', () => {
     expect(result).toEqual({ success: true });
     expect(mockSetCookie).toHaveBeenCalledWith(
       'share_auth_token',
-      'authorized',
+      'signed-value',
       expect.objectContaining({
         httpOnly: true,
         path: '/',

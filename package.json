@@ -6,9 +6,10 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint app components lib",
+    "lint": "eslint app components lib e2e",
     "test": "vitest",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "test:security": "vitest run -c vitest.security.config.mts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1003.0",
@@ -42,7 +43,7 @@
     "jszip": "^3.10.1",
     "lucide-react": "^0.575.0",
     "marked": "^15.0.3",
-    "next": "^16.4.2",
+    "next": "^16.4.6",
     "next-intl": "^4.12.0",
     "next-themes": "^0.4.4",
     "nodemailer": "^10.2.1",
@@ -74,7 +75,7 @@
     "@vitest/ui": "^5.0.5",
     "autoprefixer": "^10.4.24",
     "eslint": "^9.39.5",
-    "eslint-config-next": "^16.4.2",
+    "eslint-config-next": "^16.4.6",
     "jsdom": "^26.0.0",
     "postcss": "^8.5.23",
     "prisma": "^5.22.0",

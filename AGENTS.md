@@ -15,6 +15,11 @@ npm run coverage  # vitest run --coverage (one-shot, emits coverage/lcov.info fo
 
 One-shot single file: `npx vitest run path/to/file.test.tsx`.
 
+Security E2E (`e2e/security/`, real server + disposable DB; see its README):
+```bash
+SECURITY_E2E_DATABASE_URL='postgresql://…/daylog_security_test' npm run test:security
+```
+
 Prisma (client output: `prisma/generated/client`, wrapper: `prisma/client`):
 ```bash
 npx prisma migrate dev    # Create and apply migration in development
@@ -84,9 +89,21 @@ See `STYLE_GUIDE.md` (semantic color tokens, typography, component specs). Dark/
 
 Vitest + jsdom (`vitest.config.mts`). Tests are colocated as `*.test.ts(x)`; shared helpers in `utils/test` (`renderWithIntl`, `commonMocks`). `vitest.setup.ts` mocks next-intl (against `messages/en.json`), localStorage and Radix globals, and loads `prisma/singleton.ts`, which replaces `@/prisma/client` with a `vitest-mock-extended` deep mock (`prismaMock`).
 
-Coverage excludes `**/route.ts`, test files, JS files, `components/icons`, `prisma/**`. CI (`.github/workflows`): `test.yml`, `lint.yml`, `sonarqube.yml` (SonarCloud reads `coverage/lcov.info`).
+Coverage excludes `**/route.ts`, test files, JS files, `components/icons`, `prisma/**`, `e2e/**`. CI (`.github/workflows`): `test.yml`, `lint.yml`, `sonarqube.yml` (SonarCloud reads `coverage/lcov.info`), `security-e2e.yml` (PRs touching server-side code).
+
+`e2e/security/` holds attack scenarios run against a live dev server (`npm run test:security`, excluded from `npm test`). **Every security fix adds a scenario there that fails before the fix and passes after it.**
 
 ## Conventions
 
 - Never use `any` in tests or any other code. If a suitable type does not exist, create one.
 - Match the surrounding code's style, naming and comment density.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->

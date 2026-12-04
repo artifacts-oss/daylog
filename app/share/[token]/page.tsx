@@ -6,6 +6,7 @@ import SharedBoardView from './components/SharedBoardView';
 import { ClockIcon } from '@heroicons/react/24/outline';
 import { cookies } from 'next/headers';
 import { isEncrypted } from '@/utils/encryption';
+import { isValidShareAuth } from '@/utils/crypto';
 import { getCurrentSession } from '@/app/login/lib/actions';
 
 const ENCRYPTED_PLACEHOLDER = '[Encrypted content — not available in shared view]';
@@ -34,7 +35,6 @@ export default async function PublicSharePage({
 }) {
   const { token } = await params;
   const cookieStore = await cookies();
-  const isAuthorized = cookieStore.get(`share_auth_${token}`)?.value === 'authorized';
 
   const share = await prisma.share.findUnique({
     where: { id: token },
@@ -80,7 +80,7 @@ export default async function PublicSharePage({
   }
 
   // Password check
-  if (share.password && !isAuthorized) {
+  if (share.password && !isValidShareAuth(cookieStore.get(`share_auth_${token}`)?.value, share)) {
     return <PasswordEntry token={token} />;
   }
 

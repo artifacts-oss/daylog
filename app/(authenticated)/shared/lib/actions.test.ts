@@ -56,6 +56,9 @@ describe('Share Actions', () => {
       expect(revalidatePath).toHaveBeenCalledWith('/shared');
       expect(result.id).toBe('share-1');
       expect(result.hasPassword).toBe(true);
+      // The password hash keys the share-auth cookie: it must never be selected for the client.
+      const { select } = prismaMock.share.create.mock.calls[0][0];
+      expect(select).not.toHaveProperty('password');
     });
 
     it('should fail if user is not logged in', async () => {

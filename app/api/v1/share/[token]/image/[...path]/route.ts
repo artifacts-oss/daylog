@@ -6,7 +6,9 @@ import path from 'path';
 import { cookies } from 'next/headers';
 import * as S3 from '@aws-sdk/client-s3';
 import { s3Client } from '@/app/api/v1/storage/lib/s3Client';
-import { findAttachment, isImageMimeType, sanitizeDispositionFilename } from '@/utils/fileAccess';
+import { isValidShareAuth } from '@/utils/crypto';
+import { attachmentHeaders, findAttachment, isImageMimeType } from '@/utils/fileAccess';
+import { isInStorage } from '@/utils/storage';
 
 export async function GET(
   req: NextRequest,
@@ -30,13 +32,15 @@ export async function GET(
   }
 
   // Check password protection
-  if (share.password) {
-    const isAuthorized =
-      cookieStore.get(`share_auth_${token}`)?.value === 'authorized';
-    if (!isAuthorized) {
-      return Response.json({ error: 'Password required' }, { status: 403 });
-    }
+  if (share.password && !isValidShareAuth(cookieStore.get(`share_auth_${token}`)?.value, share)) {
+    return Response.json({ error: 'Password required' }, { status: 403 });
   }
+
+  // The token outlives access changes (a password or expiry added later, deletion), so shared
+  // caches (CDN/proxy) must never keep copies that would bypass them: browser-only caching.
+  const cacheControl = share.password || share.expiresAt
+    ? 'private, no-store'
+    : 'private, max-age=3600';
 
   const pathSegments = pathSegmentsArr.join('/');
   const pathsToTry = [pathSegments, '/' + pathSegments];
@@ -157,12 +161,7 @@ export async function GET(
       const attachment = await findAttachment(actualFilePath);
       if (attachment && !isImageMimeType(attachment.mimeType)) {
         return new Response(buffer as BodyInit, {
-          headers: {
-            'Content-Type': attachment.mimeType || 'application/octet-stream',
-            'Content-Length': buffer.length.toString(),
-            'Content-Disposition': `inline; filename="${sanitizeDispositionFilename(attachment.fileName)}"`,
-            'Cache-Control': 'public, max-age=31536000, immutable',
-          },
+          headers: { ...attachmentHeaders(attachment, buffer.length), 'Cache-Control': cacheControl },
         });
       }
 
@@ -175,7 +174,7 @@ export async function GET(
         headers: {
           'Content-Type': 'image/webp',
           'Content-Length': optimizedImage.length.toString(),
-          'Cache-Control': 'public, max-age=31536000, immutable',
+          'Cache-Control': cacheControl,
         },
       });
     } catch (error) {
@@ -185,10 +184,10 @@ export async function GET(
   }
 
   // SECURITY: Validate path traversal by ensuring the file is within the storage directory
-  const rootStorage = path.resolve(process.env.STORAGE_PATH ?? './storage');
   const resolvedPath = path.resolve(actualFilePath);
 
-  if (!resolvedPath.startsWith(rootStorage)) {
+  // Separator-aware check: a bare startsWith also accepts sibling dirs like ./storage-other.
+  if (!isInStorage(actualFilePath)) {
     console.error(
       `Security alert: Attempted path traversal for file: ${actualFilePath}`,
     );
@@ -206,12 +205,7 @@ export async function GET(
     const attachment = await findAttachment(actualFilePath);
     if (attachment && !isImageMimeType(attachment.mimeType)) {
       return new Response(fileBuffer as BodyInit, {
-        headers: {
-          'Content-Type': attachment.mimeType || 'application/octet-stream',
-          'Content-Length': fileBuffer.length.toString(),
-          'Content-Disposition': `inline; filename="${sanitizeDispositionFilename(attachment.fileName)}"`,
-          'Cache-Control': 'public, max-age=31536000, immutable',
-        },
+        headers: { ...attachmentHeaders(attachment, fileBuffer.length), 'Cache-Control': cacheControl },
       });
     }
 
@@ -224,7 +218,7 @@ export async function GET(
       headers: {
         'Content-Type': 'image/webp',
         'Content-Length': optimizedImage.length.toString(),
-        'Cache-Control': 'public, max-age=31536000, immutable',
+        'Cache-Control': cacheControl,
       },
     });
   } catch (error) {

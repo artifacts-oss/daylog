@@ -91,13 +91,25 @@ describe('Board Actions', () => {
   it('should update a board', async () => {
     prismaMock.board.update.mockResolvedValue(board as Board);
     const result = await updateBoard(board as Board);
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    const { id, ...updatedBoard } = board;
     expect(result).toEqual(board);
     expect(prismaMock.board.update).toHaveBeenCalledWith({
       where: { id: board.id, userId: user.id },
-      data: { ...updatedBoard },
+      data: { title: board.title },
     });
+  });
+
+  it('should not let the client set imageUrl or userId on create/update', async () => {
+    prismaMock.board.create.mockResolvedValue({ id: 1 } as Board);
+    prismaMock.board.update.mockResolvedValue(board as Board);
+
+    await createBoard({ title: 'T', imageUrl: '/etc/passwd' } as Prisma.BoardCreateInput);
+    await updateBoard({ ...board, imageUrl: '/etc/passwd', userId: 2 } as Board);
+
+    const created = prismaMock.board.create.mock.calls[0][0].data;
+    const updated = prismaMock.board.update.mock.calls[0][0].data;
+    expect(created).not.toHaveProperty('imageUrl');
+    expect(updated).not.toHaveProperty('imageUrl');
+    expect(updated).not.toHaveProperty('userId');
   });
 
   it('should rename an owned board and reject empty titles', async () => {
@@ -223,6 +235,7 @@ describe('Board Actions', () => {
     const imageBase64 = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUA...';
     const filepath = 'path/to/image';
     mocks.saveBase64File.mockReturnValue(filepath);
+    prismaMock.board.findFirst.mockResolvedValue({ imageUrl: 'storage/old.png' } as Board);
     prismaMock.board.update.mockResolvedValue(board as Board);
 
     const result = await saveImage({
@@ -235,6 +248,7 @@ describe('Board Actions', () => {
       where: { id: board.id, userId: user.id },
       data: { imageUrl: filepath },
     });
+    expect(removeFile).toHaveBeenCalledWith('storage/old.png');
   });
 
   it('should upload image to S3', async () => {
@@ -248,6 +262,7 @@ describe('Board Actions', () => {
       enableS3: true,
     });
 
+    prismaMock.board.findFirst.mockResolvedValue({ imageUrl: null } as Board);
     const key = await saveImage({ boardId, imageUrl: imageBase64 });
 
     expect(mocks.uploadFileS3).toHaveBeenCalled();
@@ -256,6 +271,7 @@ describe('Board Actions', () => {
 
   it('should save an image from url', async () => {
     const fileurl = 'http://example.com/image.jpg';
+    prismaMock.board.findFirst.mockResolvedValue({ imageUrl: null } as Board);
     prismaMock.board.update.mockResolvedValue(board as Board);
 
     const result = await saveImage({ boardId: board.id!, imageUrl: fileurl });
@@ -266,16 +282,56 @@ describe('Board Actions', () => {
     });
   });
 
-  it('should delete an image', async () => {
-    const filePath = 'path/to/image';
+  it('should delete an image using the path stored on the owned board', async () => {
+    const filePath = 'storage/image.png';
     mocks.removeFile.mockReturnValue(true);
+    prismaMock.board.findFirst.mockResolvedValue({ imageUrl: filePath } as Board);
     prismaMock.board.update.mockResolvedValue(board as Board);
 
-    await deleteImage(board.id!, filePath);
+    await deleteImage(board.id!);
+    expect(prismaMock.board.findFirst).toHaveBeenCalledWith({
+      where: { id: board.id, userId: user.id },
+      select: { imageUrl: true },
+    });
     expect(removeFile).toHaveBeenCalledWith(filePath);
     expect(prismaMock.board.update).toHaveBeenCalledWith({
       where: { id: board.id, userId: user.id },
       data: { imageUrl: null },
     });
+  });
+
+  it('should keep the current cover when storage returns no file', async () => {
+    mocks.removeFile.mockClear();
+    mocks.getSettings.mockResolvedValue({ mfa: false, allowReg: false, allowUnsplash: false, enableS3: false });
+    mocks.saveBase64File.mockReturnValue(null);
+    prismaMock.board.findFirst.mockResolvedValue({ imageUrl: 'storage/current.png' } as Board);
+
+    const result = await saveImage({ boardId: board.id!, imageUrl: 'data:image/png;base64,iVBORw0KGgo=' });
+
+    expect(result).toBeNull();
+    expect(prismaMock.board.update).not.toHaveBeenCalled();
+    expect(removeFile).not.toHaveBeenCalled();
+  });
+
+  it('should ignore image actions without a valid board id', async () => {
+    mocks.removeFile.mockClear();
+    // Prisma drops an undefined id filter, which would match any board of the caller.
+    const missingId = undefined as unknown as number;
+
+    await deleteImage(missingId);
+    expect(await saveImage({ boardId: missingId, imageUrl: 'http://example.com/a.jpg' })).toBeNull();
+    expect(prismaMock.board.findFirst).not.toHaveBeenCalled();
+    expect(removeFile).not.toHaveBeenCalled();
+    expect(prismaMock.board.update).not.toHaveBeenCalled();
+  });
+
+  it('should not touch any file for a board the user does not own', async () => {
+    mocks.removeFile.mockClear();
+    prismaMock.board.findFirst.mockResolvedValue(null);
+
+    await deleteImage(99);
+    expect(await saveImage({ boardId: 99, imageUrl: 'http://example.com/a.jpg' })).toBeNull();
+    expect(removeFile).not.toHaveBeenCalled();
+    expect(prismaMock.board.update).not.toHaveBeenCalled();
   });
 });

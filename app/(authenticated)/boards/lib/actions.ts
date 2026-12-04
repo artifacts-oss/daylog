@@ -11,8 +11,6 @@ import { removeFile } from '@/utils/storage';
 import { isBase64, isUrl } from '@/utils/text';
 import { encryptBoardFields, decryptBoardFields, encryptField } from '@/utils/encryption';
 
-import fs from 'fs';
-
 export async function createBoard(
   board: Prisma.BoardCreateInput,
 ): Promise<number | null> {
@@ -23,9 +21,9 @@ export async function createBoard(
   }
 
   const key = user.encryptionEnabled ? await getCurrentSessionKey() : null;
-  const boardData = key
-    ? encryptBoardFields(board as { title: string; description?: string | null }, key)
-    : board;
+  // Only user-editable fields: imageUrl is set by saveImage from a server-generated path.
+  const fields = { title: board.title, description: board.description };
+  const boardData = key ? encryptBoardFields(fields, key) : fields;
 
   const record = await prisma.board.create({
     data: { ...boardData, user: { connect: { id: user?.id } } },
@@ -43,7 +41,9 @@ export async function updateBoard(board: Board): Promise<Board | null> {
   }
 
   const key = user.encryptionEnabled ? await getCurrentSessionKey() : null;
-  const { id, ...updateData } = board;
+  const { id, title, description, favorite } = board;
+  // Only user-editable fields: imageUrl/userId from the client must never reach the row.
+  const updateData = { title, description, favorite };
   const encryptedData = key ? encryptBoardFields(updateData, key) : updateData;
 
   const updatedBoard = await prisma.board.update({
@@ -175,8 +175,8 @@ export async function getBoardForNoteRecipient(noteId: number): Promise<Board | 
   });
   if (!hasAccess) return null;
   const note = await prisma.note.findUnique({ where: { id: noteId }, select: { boardsId: true } });
-  if (!note) return null;
-  const board = await prisma.board.findUnique({ where: { id: note.boardsId ?? undefined } });
+  if (note?.boardsId == null) return null;
+  const board = await prisma.board.findUnique({ where: { id: note.boardsId } });
   if (!board || !user.encryptionEnabled) return board;
   const key = await getCurrentSessionKey();
   if (!key) return board;
@@ -186,11 +186,9 @@ export async function getBoardForNoteRecipient(noteId: number): Promise<Board | 
 export async function saveImage({
   boardId,
   imageUrl,
-  existentFileName,
 }: {
   boardId: number;
   imageUrl: string;
-  existentFileName?: string | null;
 }): Promise<string | null> {
   try {
     const { user } = await getCurrentSession();
@@ -199,23 +197,33 @@ export async function saveImage({
       return null;
     }
 
+    // Prisma drops undefined filters, so a missing id would match any board of the caller.
+    if (!Number.isInteger(boardId)) return null;
+
     if (!isBase64(imageUrl) && !isUrl(imageUrl)) {
       throw new Error(
         'Invalid image format. Must be a valid URL or Base64 string.',
       );
     }
 
-    if (existentFileName && fs.existsSync(existentFileName)) {
-      removeFile(existentFileName);
-    }
+    const board = await prisma.board.findFirst({
+      where: { id: boardId, userId: user.id },
+      select: { imageUrl: true },
+    });
+    if (!board) return null;
 
     const urlKeyOrPath = await saveAndGetImageFile(imageUrl);
+    // Storage failed (e.g. S3 enabled but not configured): keep the current cover.
+    if (!urlKeyOrPath) return null;
 
     await prisma.board.update({
-      where: { id: boardId, userId: user?.id },
+      where: { id: boardId, userId: user.id },
       data: { imageUrl: urlKeyOrPath },
     });
 
+    // The old file path comes from the DB, never the client, and is only dropped
+    // once the new cover is stored so a failed save keeps the current one.
+    removeFile(board.imageUrl);
     return imageUrl;
   } catch (e) {
     console.error(e);
@@ -223,10 +231,7 @@ export async function saveImage({
   }
 }
 
-export async function deleteImage(
-  boardId: number,
-  filePath?: string | null,
-): Promise<void> {
+export async function deleteImage(boardId: number): Promise<void> {
   try {
     const { user } = await getCurrentSession();
 
@@ -234,10 +239,19 @@ export async function deleteImage(
       return;
     }
 
-    const removed = removeFile(filePath);
+    // Prisma drops undefined filters, so a missing id would match any board of the caller.
+    if (!Number.isInteger(boardId)) return;
+
+    const board = await prisma.board.findFirst({
+      where: { id: boardId, userId: user.id },
+      select: { imageUrl: true },
+    });
+    if (!board) return;
+
+    const removed = removeFile(board.imageUrl);
     if (removed) {
       await prisma.board.update({
-        where: { id: boardId, userId: user?.id },
+        where: { id: boardId, userId: user.id },
         data: { imageUrl: null },
       });
     }

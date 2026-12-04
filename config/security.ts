@@ -67,6 +67,7 @@ export const SECURITY_CONFIG = {
       'application/zip',
       'application/x-rar-compressed',
       'application/vnd.rar',
+      'application/x-7z-compressed',
       'application/msword',
       'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
       'application/vnd.ms-excel',
