@@ -1,0 +1,91 @@
+name: Security E2E
+
+# Attack scenarios (e2e/security) against a real server and a throwaway database.
+# Runs on pull requests that touch server-side or security-relevant code, or on demand.
+on:
+  pull_request:
+    paths:
+      - 'app/api/**'
+      - 'app/**/lib/**'
+      - 'app/share/**'
+      - 'app/login/**'
+      - 'app/register/**'
+      - 'lib/**'
+      - 'utils/**'
+      - 'config/security.ts'
+      - 'proxy.ts'
+      - 'next.config.ts'
+      - 'prisma/schema.prisma'
+      - 'prisma/migrations/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'e2e/security/**'
+      - 'vitest.security.config.mts'
+      - '.github/workflows/security-e2e.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-e2e-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  security-e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: daylog_security_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+
+    env:
+      # Disposable database that only lives for this job; not a secret.
+      SECURITY_E2E_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/daylog_security_test?schema=public
+      REDIS_URL: redis://localhost:6379
+      NEXT_TELEMETRY_DISABLED: '1'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --ignore-scripts
+
+      - name: Generate Prisma Client
+        run: ./node_modules/.bin/prisma generate
+
+      - name: Run security scenarios
+        run: npm run test:security
+        env:
+          SECURITY_E2E_LOG: ${{ runner.temp }}/security-e2e-server.log
+
+      - name: Upload server log
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-e2e-server-log
+          path: ${{ runner.temp }}/security-e2e-server.log
+          if-no-files-found: ignore

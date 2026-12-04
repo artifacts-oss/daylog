@@ -15,6 +15,7 @@
 
 # next.js
 /.next/
+/.next-security-e2e/
 /out/
 
 # production

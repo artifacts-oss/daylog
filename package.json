@@ -6,9 +6,10 @@
     "dev": "next dev --webpack",
     "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint app components lib",
+    "lint": "eslint app components lib e2e",
     "test": "vitest",
-    "coverage": "vitest run --coverage"
+    "coverage": "vitest run --coverage",
+    "test:security": "vitest run -c vitest.security.config.mts"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "3.1003.0",
