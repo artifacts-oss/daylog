@@ -197,6 +197,9 @@ export async function saveImage({
       return null;
     }
 
+    // Prisma drops undefined filters, so a missing id would match any board of the caller.
+    if (!Number.isInteger(boardId)) return null;
+
     if (!isBase64(imageUrl) && !isUrl(imageUrl)) {
       throw new Error(
         'Invalid image format. Must be a valid URL or Base64 string.',
@@ -210,6 +213,8 @@ export async function saveImage({
     if (!board) return null;
 
     const urlKeyOrPath = await saveAndGetImageFile(imageUrl);
+    // Storage failed (e.g. S3 enabled but not configured): keep the current cover.
+    if (!urlKeyOrPath) return null;
 
     await prisma.board.update({
       where: { id: boardId, userId: user.id },
@@ -233,6 +238,9 @@ export async function deleteImage(boardId: number): Promise<void> {
     if (!user) {
       return;
     }
+
+    // Prisma drops undefined filters, so a missing id would match any board of the caller.
+    if (!Number.isInteger(boardId)) return;
 
     const board = await prisma.board.findFirst({
       where: { id: boardId, userId: user.id },

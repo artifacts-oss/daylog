@@ -150,6 +150,8 @@ export interface HttpResponse {
 export interface ActionResponse<T> {
   status: number;
   redirect: string | null;
+  // Response body as received, for diagnosing unexpected answers.
+  raw: string;
   value: T;
 }
 
@@ -158,6 +160,8 @@ export interface ActionOptions {
   path?: string;
   // Values for dynamic segments of the default page, e.g. { id: boardId, noteId }.
   params?: Record<string, string | number>;
+  // Accept a non-Flight answer (e.g. a proxy redirect) instead of throwing.
+  allowNonFlight?: boolean;
 }
 
 export class Client {
@@ -203,10 +207,15 @@ export class Client {
     const res = await fetch(BASE_URL + target, { method: 'POST', body, headers, redirect: 'manual' });
     this.absorb(res);
     const raw = await res.text();
+    const redirect = res.headers.get('x-action-redirect');
     const isFlight = (res.headers.get('content-type') ?? '').includes('text/x-component');
+    if (!isFlight && !options.allowNonFlight) {
+      throw new Error(`${key} returned HTTP ${res.status} (redirect: ${redirect ?? 'none'}): ${raw.slice(0, 200)}`);
+    }
     return {
       status: res.status,
-      redirect: res.headers.get('x-action-redirect'),
+      redirect,
+      raw,
       value: (isFlight ? decodeFlightValue(raw) : undefined) as T,
     };
   }

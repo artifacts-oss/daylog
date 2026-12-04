@@ -36,10 +36,11 @@ export async function GET(
     return Response.json({ error: 'Password required' }, { status: 403 });
   }
 
-  // Password-protected or expiring shares must not be kept by shared caches past their access checks.
+  // The token outlives access changes (a password or expiry added later, deletion), so shared
+  // caches (CDN/proxy) must never keep copies that would bypass them: browser-only caching.
   const cacheControl = share.password || share.expiresAt
     ? 'private, no-store'
-    : 'public, max-age=31536000, immutable';
+    : 'private, max-age=3600';
 
   const pathSegments = pathSegmentsArr.join('/');
   const pathsToTry = [pathSegments, '/' + pathSegments];

@@ -300,6 +300,31 @@ describe('Board Actions', () => {
     });
   });
 
+  it('should keep the current cover when storage returns no file', async () => {
+    mocks.removeFile.mockClear();
+    mocks.getSettings.mockResolvedValue({ mfa: false, allowReg: false, allowUnsplash: false, enableS3: false });
+    mocks.saveBase64File.mockReturnValue(null);
+    prismaMock.board.findFirst.mockResolvedValue({ imageUrl: 'storage/current.png' } as Board);
+
+    const result = await saveImage({ boardId: board.id!, imageUrl: 'data:image/png;base64,iVBORw0KGgo=' });
+
+    expect(result).toBeNull();
+    expect(prismaMock.board.update).not.toHaveBeenCalled();
+    expect(removeFile).not.toHaveBeenCalled();
+  });
+
+  it('should ignore image actions without a valid board id', async () => {
+    mocks.removeFile.mockClear();
+    // Prisma drops an undefined id filter, which would match any board of the caller.
+    const missingId = undefined as unknown as number;
+
+    await deleteImage(missingId);
+    expect(await saveImage({ boardId: missingId, imageUrl: 'http://example.com/a.jpg' })).toBeNull();
+    expect(prismaMock.board.findFirst).not.toHaveBeenCalled();
+    expect(removeFile).not.toHaveBeenCalled();
+    expect(prismaMock.board.update).not.toHaveBeenCalled();
+  });
+
   it('should not touch any file for a board the user does not own', async () => {
     mocks.removeFile.mockClear();
     prismaMock.board.findFirst.mockResolvedValue(null);

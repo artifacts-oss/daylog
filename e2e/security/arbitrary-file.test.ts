@@ -4,7 +4,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { ADMIN, ATTACKER, ROOT, STORAGE_PATH } from './config';
 import { ACTIONS, Client } from './lib/client';
 import { db } from './lib/db';
-import { PNG_DATA_URL, createBoard, createSentinel, imagesPath, signIn } from './lib/fixtures';
+import { PNG_BASE64, PNG_DATA_URL, createBoard, createSentinel, imagesPath, signIn } from './lib/fixtures';
 
 // File paths must come from the server (DB rows), never from the client, and stay inside STORAGE_PATH.
 describe('arbitrary file delete and read', () => {
@@ -43,6 +43,24 @@ describe('arbitrary file delete and read', () => {
     const board = await db.board.findUniqueOrThrow({ where: { id: victimBoardId } });
     expect(board.imageUrl).toBe(victimBoardCover);
     expect(fs.existsSync(victimBoardCover)).toBe(true);
+  });
+
+  it('board deleteImage without a board id deletes nothing', async () => {
+    // Prisma drops an undefined id filter, which matched whichever board of the caller came
+    // first: give every attacker board a cover so any match would delete a file.
+    const attackerId = (await db.user.findUniqueOrThrow({ where: { email: ATTACKER.email } })).id;
+    const boards = await db.board.findMany({ where: { userId: attackerId } });
+    const covers = boards.map((b) => path.join(STORAGE_PATH, `cover-${b.id}.png`));
+    for (const [i, b] of boards.entries()) {
+      fs.writeFileSync(covers[i], Buffer.from(PNG_BASE64, 'base64'));
+      await db.board.update({ where: { id: b.id }, data: { imageUrl: covers[i] } });
+    }
+
+    await attacker.action(ACTIONS.deleteBoardImage, [undefined], { path: '/boards' });
+
+    const after = await db.board.findMany({ where: { userId: attackerId } });
+    expect(after.map((b) => b.imageUrl)).toEqual(after.map((b) => path.join(STORAGE_PATH, `cover-${b.id}.png`)));
+    expect(covers.filter((c) => !fs.existsSync(c))).toEqual([]);
   });
 
   it.each([

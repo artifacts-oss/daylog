@@ -84,7 +84,7 @@ describe('attachment MIME type (stored XSS)', () => {
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toBe('application/octet-stream');
     expect(res.headers.get('x-content-type-options')).toBe('nosniff');
-    // Shares without password or expiry keep long-lived public caching.
-    expect(res.headers.get('cache-control')).toBe('public, max-age=31536000, immutable');
+    // Never cacheable by shared caches: the share may become protected or be deleted later.
+    expect(res.headers.get('cache-control')).toBe('private, max-age=3600');
   });
 });

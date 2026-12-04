@@ -10,7 +10,8 @@ describe('access control on exported server actions', () => {
     await new Client().action(
       ACTIONS.signupInit,
       [undefined, formData({ name: 'Evil', email: `evil${path.replace(/\W/g, '-')}@security-e2e.test`, password: 'Ev1l!Passw0rd' })],
-      { path },
+      // Rejected requests may get a proxy redirect or an error page instead of a Flight payload.
+      { path, allowNonFlight: true },
     );
     expect(await db.user.count({ where: { role: 'admin' } })).toBe(before);
   });

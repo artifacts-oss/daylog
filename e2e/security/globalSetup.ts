@@ -72,6 +72,17 @@ async function waitForServer(child: ChildProcess): Promise<boolean> {
   throw new Error(`Server not ready after ${READY_TIMEOUT_MS / 1000}s, see ${SERVER_LOG}`);
 }
 
+function waitForExit(child: ChildProcess, timeoutMs: number): Promise<boolean> {
+  if (child.exitCode !== null || child.signalCode !== null) return Promise.resolve(true);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(false), timeoutMs);
+    child.once('exit', () => {
+      clearTimeout(timer);
+      resolve(true);
+    });
+  });
+}
+
 function stopServer(child: ChildProcess | null): void {
   if (!child?.pid || child.exitCode !== null) return;
   try {
@@ -129,8 +140,10 @@ async function boot(): Promise<ChildProcess | null> {
     await seedUsers();
     return server;
   } catch (error) {
+    // A dropped connection usually means the server is on its way out: let it finish exiting
+    // before deciding, or a server that is merely slow to exit is treated as a real failure.
+    if (await waitForExit(server, 10_000)) return null;
     stopServer(server);
-    if (server.exitCode !== null || server.signalCode !== null) return null;
     throw error;
   }
 }
