@@ -5,6 +5,7 @@ import { ChangeEvent, DragEvent, useActionState, useEffect, useRef, useState } f
 import Cropper from 'cropperjs';
 import { AlertOctagon, Crosshair, Image as ImageIcon, Minus, Plus, Trash2 } from 'lucide-react';
 import { updateProfile, type SafeProfile } from '../lib/actions';
+import { getCropOffsetCorrection, type CropMatrix } from '../lib/cropBounds';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -30,7 +31,9 @@ const cropperTemplate = `
   </cropper-canvas>
 `;
 
-const MAX_CROP_ZOOM = 3;
+const MIN_ZOOM_PERCENT = 25;
+const MAX_ZOOM_PERCENT = 300;
+const CROP_BACKGROUND = '#ffffff';
 const PROFILE_IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
 const PROFILE_IMAGE_TYPES = new Set(PROFILE_IMAGE_ACCEPT.split(','));
 
@@ -110,24 +113,30 @@ export default function ProfileInfo({ profile }: ProfileInfoType) {
       if (!initialTransform) return;
       initialScaleRef.current = Math.hypot(initialTransform[0], initialTransform[1]);
       setCropperReady(true);
-      cropperImage.addEventListener('transform', ((event: CustomEvent<{ matrix: number[]; oldMatrix: number[] }>) => {
+      cropperImage.addEventListener('transform', ((event: CustomEvent<{ matrix: CropMatrix; oldMatrix: CropMatrix }>) => {
         const { matrix, oldMatrix } = event.detail;
         const scale = Math.hypot(matrix[0], matrix[1]);
-        if (scale < initialScaleRef.current || scale > initialScaleRef.current * MAX_CROP_ZOOM) {
+        const percent = (scale / initialScaleRef.current) * 100;
+        if (percent < MIN_ZOOM_PERCENT - 0.5 || percent > MAX_ZOOM_PERCENT + 0.5) {
           event.preventDefault();
           return;
         }
-        setZoomPercent(Math.round((scale / initialScaleRef.current) * 100));
-        if (scale === Math.hypot(oldMatrix[0], oldMatrix[1])) {
-          const current = cropperImage.getBoundingClientRect();
-          const frame = selection.getBoundingClientRect();
-          const x = matrix[4] - oldMatrix[4];
-          const y = matrix[5] - oldMatrix[5];
-          if (current.left + x > frame.left || current.right + x < frame.right ||
-              current.top + y > frame.top || current.bottom + y < frame.bottom) {
-            event.preventDefault();
-          }
+        const correction = getCropOffsetCorrection(
+          cropperImage.getBoundingClientRect(),
+          selection.getBoundingClientRect(),
+          oldMatrix,
+          matrix,
+        );
+        if (Math.abs(correction.x) > 0.5 || Math.abs(correction.y) > 0.5) {
+          // Re-apply the transform shifted back inside the allowed bounds.
+          event.preventDefault();
+          cropperImage.$setTransform([
+            matrix[0], matrix[1], matrix[2], matrix[3],
+            matrix[4] + correction.x, matrix[5] + correction.y,
+          ]);
+          return;
         }
+        setZoomPercent(Math.round(percent));
       }) as EventListener);
     }).catch((error) => {
       console.error(error);
@@ -188,13 +197,13 @@ export default function ProfileInfo({ profile }: ProfileInfoType) {
   };
 
   const changeZoom = (percent: number) => {
-    const nextPercent = Math.min(300, Math.max(100, percent));
+    const nextPercent = Math.min(MAX_ZOOM_PERCENT, Math.max(MIN_ZOOM_PERCENT, percent));
     const cropperImage = cropperRef.current?.getCropperImage();
     if (!cropperImage) return;
 
     const currentScale = Math.hypot(...cropperImage.$getTransform().slice(0, 2));
     const targetScale = initialScaleRef.current * (nextPercent / 100);
-    cropperImage.$zoom(targetScale / currentScale - 1);
+    cropperImage.$scale(targetScale / currentScale);
     setZoomPercent(nextPercent);
   };
 
@@ -216,7 +225,15 @@ export default function ProfileInfo({ profile }: ProfileInfoType) {
 
   const cropPhoto = async () => {
     if (!cropperReady) return;
-    const canvas = await cropperRef.current?.getCropperSelection()?.$toCanvas({ width: 512, height: 512 });
+    const canvas = await cropperRef.current?.getCropperSelection()?.$toCanvas({
+      width: 512,
+      height: 512,
+      // Zoomed-out crops leave empty space; JPEG has no alpha, so paint it explicitly.
+      beforeDraw: (context, canvas) => {
+        context.fillStyle = CROP_BACKGROUND;
+        context.fillRect(0, 0, canvas.width, canvas.height);
+      },
+    });
     if (canvas) {
       setProfileImage(canvas.toDataURL('image/jpeg', 0.85));
       setProfileImageChanged(true);
@@ -358,7 +375,7 @@ export default function ProfileInfo({ profile }: ProfileInfoType) {
           </DialogHeader>
           <div className="flex min-h-0 flex-1 flex-col justify-center">
             <div
-              className="relative mx-auto aspect-square overflow-hidden rounded-2xl bg-neutral-950 shadow-inner [&_cropper-canvas]:!h-full [&_cropper-canvas]:!w-full [&_cropper-handle]:cursor-grab [&_cropper-handle:active]:cursor-grabbing [&_cropper-image]:cursor-grab [&_cropper-image:active]:cursor-grabbing [&_cropper-selection]:pointer-events-none [&_cropper-selection]:!rounded-full [&_cropper-selection]:!border-2 [&_cropper-selection]:!border-white [&_cropper-selection]:shadow-[0_0_0_999px_rgba(0,0,0,0.58)]"
+              className="relative mx-auto aspect-square overflow-hidden rounded-2xl bg-white shadow-inner [&_cropper-canvas]:!h-full [&_cropper-canvas]:!w-full [&_cropper-handle]:cursor-grab [&_cropper-handle:active]:cursor-grabbing [&_cropper-image]:cursor-grab [&_cropper-image:active]:cursor-grabbing [&_cropper-selection]:pointer-events-none [&_cropper-selection]:!rounded-full [&_cropper-selection]:!border-2 [&_cropper-selection]:!border-white [&_cropper-selection]:shadow-[0_0_0_999px_rgba(0,0,0,0.58)]"
               style={{ width: 'min(100%, max(40px, calc(100dvh - 320px)), 420px)' }}
             >
               {source && (
@@ -396,7 +413,7 @@ export default function ProfileInfo({ profile }: ProfileInfoType) {
                   size="icon"
                   className="h-10 w-10 shrink-0"
                   aria-label={t('zoomOut')}
-                  disabled={!cropperReady || zoomPercent <= 100}
+                  disabled={!cropperReady || zoomPercent <= MIN_ZOOM_PERCENT}
                   onClick={() => changeZoom(zoomPercent - 10)}
                 >
                   <Minus className="h-4 w-4" aria-hidden="true" />
@@ -404,8 +421,8 @@ export default function ProfileInfo({ profile }: ProfileInfoType) {
                 <input
                   aria-label={t('zoom')}
                   type="range"
-                  min={100}
-                  max={300}
+                  min={MIN_ZOOM_PERCENT}
+                  max={MAX_ZOOM_PERCENT}
                   step={1}
                   value={zoomPercent}
                   disabled={!cropperReady}
@@ -418,7 +435,7 @@ export default function ProfileInfo({ profile }: ProfileInfoType) {
                   size="icon"
                   className="h-10 w-10 shrink-0"
                   aria-label={t('zoomIn')}
-                  disabled={!cropperReady || zoomPercent >= 300}
+                  disabled={!cropperReady || zoomPercent >= MAX_ZOOM_PERCENT}
                   onClick={() => changeZoom(zoomPercent + 10)}
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />

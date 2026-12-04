@@ -14,6 +14,7 @@ const state = {
 const mocks = vi.hoisted(() => ({
   useActionState: vi.fn(() => [state, vi.fn(), false]),
   refresh: vi.fn(),
+  scale: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -33,6 +34,8 @@ vi.mock('cropperjs', () => ({
         $center: vi.fn(),
         $getTransform: () => [1, 0, 0, 1, 0, 0],
         $zoom: vi.fn(),
+        $scale: mocks.scale,
+        $setTransform: vi.fn(),
         getBoundingClientRect: () => ({ width: 500, height: 500 }),
         addEventListener: vi.fn(),
       };
@@ -160,6 +163,26 @@ describe('ProfileInfo', () => {
       expect(document.querySelector<HTMLInputElement>('input[name="profileImage"]')?.value)
         .toBe('data:image/jpeg;base64,YQ==');
     });
+  });
+
+  it('lets the crop zoom out below 100%', async () => {
+    renderWithIntl(<ProfileInfo profile={mockProfile} />);
+
+    fireEvent.change(screen.getByLabelText('Choose photo'), {
+      target: { files: [new File(['photo'], 'photo.png', { type: 'image/png' })] },
+    });
+    fireEvent.load(await screen.findByAltText('Crop photo'));
+    const zoomOut = await screen.findByLabelText('Zoom out');
+    await waitFor(() => expect(zoomOut).not.toHaveProperty('disabled', true));
+
+    fireEvent.click(zoomOut);
+    expect(mocks.scale).toHaveBeenLastCalledWith(0.9);
+    expect(screen.getByText('90%')).toBeDefined();
+
+    fireEvent.change(screen.getByLabelText('Zoom'), { target: { value: '10' } });
+    expect(mocks.scale).toHaveBeenLastCalledWith(0.25);
+    expect(screen.getByText('25%')).toBeDefined();
+    expect(zoomOut).toHaveProperty('disabled', true);
   });
 
   it('rejects profile photos larger than 1 MB', () => {
