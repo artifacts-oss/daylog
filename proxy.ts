@@ -3,6 +3,7 @@ import type { NextRequest } from 'next/server';
 import { generalRateLimiter, getClientIP, getRateLimitHeaders } from '@/utils/rateLimit';
 import { SECURITY_CONFIG } from '@/config/security';
 import { buildContentSecurityPolicy, createNonce, CSP_HEADER, NONCE_HEADER } from '@/utils/csp';
+import { isLandingPageEnabled, LANDING_PATH } from '@/lib/landing';
 import {
   localeCookieMaxAge,
   localeCookieName,
@@ -21,6 +22,10 @@ const PUBLIC_PATHS = [
 
 function isPublicPath(pathname: string): boolean {
   if (PUBLIC_PATHS.includes(pathname)) {
+    return true;
+  }
+  // Disabled, /landing stays behind auth like any unknown route (and 404s there).
+  if (pathname === LANDING_PATH && isLandingPageEnabled()) {
     return true;
   }
   if (

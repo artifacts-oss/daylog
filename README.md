@@ -47,6 +47,7 @@ If you want to use the stable version of daylog, you can find it [here](https://
 - **Public sharing:** Share notes via public links with optional password protection, expiry dates, and view tracking.
 - **Shared boards:** Share boards with other users and collaborate within a community space.
 - **Internationalization:** Available in English, Spanish, French, and German.
+- **Landing page:** Optional public product page at `/landing`, enabled with `LANDING_PAGE_ENABLED='true'` in `.env`.
 
 ### Demo
 

@@ -894,5 +894,138 @@
     "legendMore": "Más",
     "onThisDayCount": "{count, plural, one {# recuerdo} other {# recuerdos}}",
     "expiringRange": "7 días"
+  },
+  "LandingPage": {
+    "metaTitle": "daylog — Notas y tableros autoalojados",
+    "metaDescription": "Notas y tableros de código abierto y autoalojados, con colaboración en vivo, historial de versiones y cifrado opcional.",
+    "nav": {
+      "label": "Principal",
+      "signIn": "Iniciar sesión",
+      "getStarted": "Comenzar",
+      "openApp": "Abrir daylog",
+      "github": "daylog en GitHub"
+    },
+    "hero": {
+      "eyebrow": "Código abierto · Autoalojado",
+      "title": "Tus notas y tableros, en tu propio servidor.",
+      "description": "daylog es un espacio de trabajo markdown multiusuario que alojas tú mismo: organiza notas en tableros, edita en equipo en tiempo real y mantén cada palabra bajo tu control.",
+      "secondaryCta": "Alójalo tú mismo",
+      "meta": "Apache-2.0 · v{version}"
+    },
+    "preview": {
+      "breadcrumb": "Inicio",
+      "title": "Bienvenido de nuevo",
+      "description": "Tienes 3 tableros activos. Esta es tu actividad reciente.",
+      "boards": "Tableros",
+      "notes": "Notas recientes",
+      "boardNames": {
+        "roadmap": "Hoja de ruta",
+        "journal": "Diario",
+        "wiki": "Wiki del homelab"
+      },
+      "noteTitles": {
+        "release": "Checklist de lanzamiento",
+        "standup": "Reunión semanal"
+      },
+      "notesCount": "{count, plural, one {# nota} other {# notas}}",
+      "updated": "Actualizada hace 2 min",
+      "editing": "2 editando"
+    },
+    "features": {
+      "label": "Funciones",
+      "title": "Todo lo que necesita una app de notas, sin nada fuera de tu control.",
+      "description": "Una app Next.js, PostgreSQL y Redis. Sin nube de terceros ni dependencia de proveedor.",
+      "items": {
+        "boards": {
+          "title": "Tableros",
+          "description": "Agrupa notas por proyecto, contexto o carpeta, con imágenes de portada y favoritos."
+        },
+        "editor": {
+          "title": "Editor Markdown",
+          "description": "Texto plano o Markdown con barra de formato, imágenes y archivos adjuntos."
+        },
+        "collaboration": {
+          "title": "Colaboración en vivo",
+          "description": "Varias personas editan la misma nota a la vez, con indicadores de presencia."
+        },
+        "history": {
+          "title": "Historial de versiones",
+          "description": "Cada cambio queda registrado: consulta versiones anteriores y coméntalas."
+        },
+        "sharing": {
+          "title": "Compartir públicamente",
+          "description": "Comparte notas y tableros por enlace, con contraseña, caducidad, acceso único y registro de visitas."
+        },
+        "encryption": {
+          "title": "Cifrado de campos",
+          "description": "Cifrado AES-256-GCM opcional del contenido, con clave derivada de tu contraseña."
+        },
+        "mfa": {
+          "title": "Doble factor",
+          "description": "Códigos TOTP, bloqueo de cuenta y sesiones en servidor de serie."
+        },
+        "search": {
+          "title": "Búsqueda instantánea",
+          "description": "Encuentra cualquier tablero o nota con una sola palabra clave."
+        },
+        "storage": {
+          "title": "Tu almacenamiento",
+          "description": "Disco local o cualquier bucket compatible con S3, con búsqueda de imágenes en Unsplash."
+        }
+      }
+    },
+    "security": {
+      "label": "Privacidad primero",
+      "title": "Pensado para datos que no confiarías a un SaaS.",
+      "description": "Diarios, credenciales, documentación interna: daylog los mantiene en hardware tuyo y añade defensa en profundidad.",
+      "points": {
+        "encryption": {
+          "title": "Cifrado en reposo.",
+          "description": "El contenido de tableros y notas puede cifrarse con una clave derivada de tu contraseña."
+        },
+        "mfa": {
+          "title": "Acceso reforzado.",
+          "description": "Doble factor TOTP, limitación de peticiones y bloqueo tras fallos repetidos."
+        },
+        "sessions": {
+          "title": "Sesiones estrictas.",
+          "description": "Sesiones en servidor, tokens CSRF y Content-Security-Policy por petición."
+        },
+        "sharing": {
+          "title": "Compartir con control.",
+          "description": "Los enlaces pueden pedir contraseña, caducar o funcionar una sola vez."
+        }
+      },
+      "cardTitle": "Tu servidor. Tus claves.",
+      "cardDescription": "Sin telemetría ni cuentas externas. Exporta todos tus tableros, notas e imágenes en un ZIP desde tu perfil."
+    },
+    "selfHost": {
+      "label": "Autoalojamiento",
+      "title": "En marcha con tres comandos.",
+      "description": "Docker Compose levanta daylog con PostgreSQL y Redis en una red privada.",
+      "steps": {
+        "download": {
+          "title": "Descarga",
+          "description": "Obtén el archivo compose y el entorno de ejemplo."
+        },
+        "configure": {
+          "title": "Configura",
+          "description": "Define contraseñas robustas, tu URL pública y la clave maestra de cifrado en .env."
+        },
+        "run": {
+          "title": "Ejecuta",
+          "description": "Arranca el stack y abre daylog detrás de tu proxy inverso HTTPS."
+        }
+      },
+      "terminal": "Terminal",
+      "copy": "Copiar",
+      "copied": "Copiado",
+      "docs": "Lee la guía de instalación"
+    },
+    "cta": {
+      "title": "Empieza a escribir con tus propias reglas.",
+      "description": "Crea tu espacio de trabajo, invita a tu equipo y conserva la propiedad total de tus notas.",
+      "github": "Danos una estrella en GitHub"
+    }
   }
 }

@@ -27,7 +27,7 @@ npx prisma migrate deploy # Apply migrations in production (run by entrypoint.sh
 npx prisma generate       # Regenerate client after schema changes (required before tests/CI)
 ```
 
-Runtime: Node 22 (Dockerfile + CI). Env vars: see `.env.example` (`DATABASE_URL`, `REDIS_URL`, `INTERNAL_APP_URL`, `STORAGE_PATH`/`S3_*`, `UNSPLASH_ACCESS_KEY`, `SMTP_*`, `ENCRYPTION_MASTER_KEY`).
+Runtime: Node 22 (Dockerfile + CI). Env vars: see `.env.example` (`DATABASE_URL`, `REDIS_URL`, `INTERNAL_APP_URL`, `STORAGE_PATH`/`S3_*`, `UNSPLASH_ACCESS_KEY`, `SMTP_*`, `ENCRYPTION_MASTER_KEY`, `LANDING_PAGE_ENABLED`).
 
 ## Architecture
 
@@ -40,11 +40,12 @@ Mutations use a mix of **Server Actions** (`'use server'` files in route-local `
 - `app/(authenticated)/` — session-protected group: dashboard (`page.tsx`), `boards`, `favorites`, `recent`, `community`, `shared`, `profile`, `admin`. Each route colocates `components/` (UI) and `lib/` (server actions, types, schemas).
 - `app/login/`, `app/register/` — unauthenticated; `/register/init` creates the first admin.
 - `app/share/[token]/` — public share view.
+- `app/landing/` — opt-in public landing page (`LANDING_PAGE_ENABLED='true'`, `lib/landing.ts`): public in the proxy only when enabled, `notFound()` otherwise.
 - `app/api/v1/`: `auth/[slug]`, `backup`, `images` (+`unsplash`), `locale`, `notes/[noteId]/{stream,sync}`, `share/[token]/image/[...path]`, `storage`, `users/[userId]/avatar`.
 
 ### Proxy (`proxy.ts`)
 
-Next.js 16 successor of `middleware.ts`; runs on every request: general rate limiting (`utils/rateLimit`), security headers (`SECURITY_CONFIG.HEADERS`) plus a per-request nonce Content-Security-Policy (`utils/csp`; Next stamps the nonce on its scripts, so pages must render dynamically and inline scripts need the `x-nonce` header value), locale cookie resolution (`i18n/config`), auth gating, and rewriting server-side fetches to `INTERNAL_APP_URL` (avoids SSL errors behind a reverse proxy). Public routes are the `PUBLIC_PATHS` allowlist plus prefix checks in `isPublicPath` (`/login/otp/`, `/login/reset/`, `/share/`, `/api/v1/share/`). **New unauthenticated routes must be added there.** Covered by `proxy.test.ts`.
+Next.js 16 successor of `middleware.ts`; runs on every request: general rate limiting (`utils/rateLimit`), security headers (`SECURITY_CONFIG.HEADERS`) plus a per-request nonce Content-Security-Policy (`utils/csp`; Next stamps the nonce on its scripts, so pages must render dynamically and inline scripts need the `x-nonce` header value), locale cookie resolution (`i18n/config`), auth gating, and rewriting server-side fetches to `INTERNAL_APP_URL` (avoids SSL errors behind a reverse proxy). Public routes are the `PUBLIC_PATHS` allowlist plus prefix checks in `isPublicPath` (`/login/otp/`, `/login/reset/`, `/share/`, `/api/v1/share/`) and `/landing` when `LANDING_PAGE_ENABLED='true'`. **New unauthenticated routes must be added there.** Covered by `proxy.test.ts`.
 
 ### Data Models (`prisma/schema.prisma`)
 

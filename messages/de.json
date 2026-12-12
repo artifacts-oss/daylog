@@ -894,5 +894,138 @@
     "legendMore": "Mehr",
     "onThisDayCount": "{count, plural, one {# Erinnerung} other {# Erinnerungen}}",
     "expiringRange": "7 Tage"
+  },
+  "LandingPage": {
+    "metaTitle": "daylog — Selbst gehostete Notizen und Boards",
+    "metaDescription": "Open-Source-Notizen und -Boards zum Selbsthosten, mit Live-Zusammenarbeit, Versionsverlauf und optionaler Verschlüsselung.",
+    "nav": {
+      "label": "Haupt",
+      "signIn": "Anmelden",
+      "getStarted": "Loslegen",
+      "openApp": "daylog öffnen",
+      "github": "daylog auf GitHub"
+    },
+    "hero": {
+      "eyebrow": "Open Source · Selbst gehostet",
+      "title": "Deine Notizen und Boards, auf deinem eigenen Server.",
+      "description": "daylog ist ein Markdown-Arbeitsbereich für mehrere Benutzer, den du selbst betreibst: Organisiere Notizen in Boards, bearbeite sie gemeinsam in Echtzeit und behalte jedes Wort unter deiner Kontrolle.",
+      "secondaryCta": "Selbst hosten",
+      "meta": "Apache-2.0 · v{version}"
+    },
+    "preview": {
+      "breadcrumb": "Start",
+      "title": "Willkommen zurück",
+      "description": "Du hast 3 aktive Boards. Hier ist deine letzte Aktivität.",
+      "boards": "Boards",
+      "notes": "Letzte Notizen",
+      "boardNames": {
+        "roadmap": "Produkt-Roadmap",
+        "journal": "Tagebuch",
+        "wiki": "Homelab-Wiki"
+      },
+      "noteTitles": {
+        "release": "Release-Checkliste",
+        "standup": "Wöchentliches Standup"
+      },
+      "notesCount": "{count, plural, one {# Notiz} other {# Notizen}}",
+      "updated": "Vor 2 Min. aktualisiert",
+      "editing": "2 bearbeiten"
+    },
+    "features": {
+      "label": "Funktionen",
+      "title": "Alles, was eine Notiz-App braucht, nichts außerhalb deiner Kontrolle.",
+      "description": "Eine Next.js-App, PostgreSQL und Redis. Keine Drittanbieter-Cloud, kein Lock-in.",
+      "items": {
+        "boards": {
+          "title": "Boards",
+          "description": "Gruppiere Notizen nach Projekt, Kontext oder Ordner, mit Titelbildern und Favoriten."
+        },
+        "editor": {
+          "title": "Markdown-Editor",
+          "description": "Klartext oder Markdown mit Formatierungsleiste, Bildern und Dateianhängen."
+        },
+        "collaboration": {
+          "title": "Live-Zusammenarbeit",
+          "description": "Mehrere Personen bearbeiten dieselbe Notiz gleichzeitig, mit Anwesenheitsanzeige."
+        },
+        "history": {
+          "title": "Versionsverlauf",
+          "description": "Jede Änderung wird erfasst: Frühere Versionen durchsuchen und kommentieren."
+        },
+        "sharing": {
+          "title": "Öffentliches Teilen",
+          "description": "Teile Notizen und Boards per Link, mit Passwort, Ablaufdatum, Einmalzugriff und Aufrufstatistik."
+        },
+        "encryption": {
+          "title": "Feldverschlüsselung",
+          "description": "Optionale AES-256-GCM-Verschlüsselung der Inhalte, Schlüssel aus deinem Passwort abgeleitet."
+        },
+        "mfa": {
+          "title": "Zwei-Faktor-Auth",
+          "description": "TOTP-Codes, Kontosperre und serverseitige Sitzungen inklusive."
+        },
+        "search": {
+          "title": "Sofortsuche",
+          "description": "Finde jedes Board und jede Notiz mit einem einzigen Suchbegriff."
+        },
+        "storage": {
+          "title": "Dein Speicher",
+          "description": "Lokale Festplatte oder jeder S3-kompatible Bucket, mit Unsplash-Bildersuche."
+        }
+      }
+    },
+    "security": {
+      "label": "Privatsphäre zuerst",
+      "title": "Gebaut für Daten, die du keinem SaaS anvertrauen würdest.",
+      "description": "Tagebücher, Zugangsdaten, interne Dokumente: daylog hält sie auf deiner eigenen Hardware und ergänzt mehrstufige Absicherung.",
+      "points": {
+        "encryption": {
+          "title": "Verschlüsselt gespeichert.",
+          "description": "Board- und Notizinhalte lassen sich mit einem aus deinem Passwort abgeleiteten Schlüssel verschlüsseln."
+        },
+        "mfa": {
+          "title": "Gehärtete Anmeldung.",
+          "description": "TOTP-Zwei-Faktor, Ratenbegrenzung und Sperre nach wiederholten Fehlversuchen."
+        },
+        "sessions": {
+          "title": "Strikte Sitzungen.",
+          "description": "Serverseitige Sitzungen, CSRF-Tokens und eine Content-Security-Policy pro Anfrage."
+        },
+        "sharing": {
+          "title": "Kontrolliertes Teilen.",
+          "description": "Links können ein Passwort verlangen, ablaufen oder nur einmal funktionieren."
+        }
+      },
+      "cardTitle": "Dein Server. Deine Schlüssel.",
+      "cardDescription": "Keine Telemetrie, keine externen Konten. Exportiere alle Boards, Notizen und Bilder als ZIP aus deinem Profil."
+    },
+    "selfHost": {
+      "label": "Selbst hosten",
+      "title": "Startklar mit drei Befehlen.",
+      "description": "Docker Compose startet daylog mit PostgreSQL und Redis in einem privaten Netzwerk.",
+      "steps": {
+        "download": {
+          "title": "Herunterladen",
+          "description": "Lade die Compose-Datei und die Beispiel-Umgebung herunter."
+        },
+        "configure": {
+          "title": "Konfigurieren",
+          "description": "Setze starke Passwörter, deine öffentliche URL und den Verschlüsselungs-Hauptschlüssel in .env."
+        },
+        "run": {
+          "title": "Starten",
+          "description": "Starte den Stack und öffne daylog hinter deinem HTTPS-Reverse-Proxy."
+        }
+      },
+      "terminal": "Terminal",
+      "copy": "Kopieren",
+      "copied": "Kopiert",
+      "docs": "Installationsanleitung lesen"
+    },
+    "cta": {
+      "title": "Schreib nach deinen eigenen Regeln.",
+      "description": "Erstelle deinen Arbeitsbereich, lade dein Team ein und behalte die volle Kontrolle über deine Notizen.",
+      "github": "Auf GitHub markieren"
+    }
   }
 }
