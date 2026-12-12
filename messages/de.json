@@ -907,10 +907,16 @@
     },
     "hero": {
       "eyebrow": "Open Source · Selbst gehostet",
-      "title": "Deine Notizen und Boards, auf deinem eigenen Server.",
+      "title": "Deine Notizen und Boards,",
       "description": "daylog ist ein Markdown-Arbeitsbereich für mehrere Benutzer, den du selbst betreibst: Organisiere Notizen in Boards, bearbeite sie gemeinsam in Echtzeit und behalte jedes Wort unter deiner Kontrolle.",
       "secondaryCta": "Selbst hosten",
-      "meta": "Apache-2.0 · v{version}"
+      "meta": "Apache-2.0 · v{version}",
+      "titleHighlight": "auf deinem eigenen Server.",
+      "chips": {
+        "encrypted": "Verschlüsselt gespeichert",
+        "live": "3 bearbeiten gerade",
+        "history": "Version 12 gespeichert"
+      }
     },
     "preview": {
       "breadcrumb": "Start",
@@ -936,18 +942,6 @@
       "title": "Alles, was eine Notiz-App braucht, nichts außerhalb deiner Kontrolle.",
       "description": "Eine Next.js-App, PostgreSQL und Redis. Keine Drittanbieter-Cloud, kein Lock-in.",
       "items": {
-        "boards": {
-          "title": "Boards",
-          "description": "Gruppiere Notizen nach Projekt, Kontext oder Ordner, mit Titelbildern und Favoriten."
-        },
-        "editor": {
-          "title": "Markdown-Editor",
-          "description": "Klartext oder Markdown mit Formatierungsleiste, Bildern und Dateianhängen."
-        },
-        "collaboration": {
-          "title": "Live-Zusammenarbeit",
-          "description": "Mehrere Personen bearbeiten dieselbe Notiz gleichzeitig, mit Anwesenheitsanzeige."
-        },
         "history": {
           "title": "Versionsverlauf",
           "description": "Jede Änderung wird erfasst: Frühere Versionen durchsuchen und kommentieren."
@@ -1026,6 +1020,56 @@
       "title": "Schreib nach deinen eigenen Regeln.",
       "description": "Erstelle deinen Arbeitsbereich, lade dein Team ein und behalte die volle Kontrolle über deine Notizen.",
       "github": "Auf GitHub markieren"
+    },
+    "showcase": {
+      "label": "Highlights",
+      "title": "Gebaut für die Art, wie du denkst und arbeitest.",
+      "description": "Von der schnellen Idee bis zum Team-Wiki: Boards halten Ordnung, der Editor hält es lesbar und Live-Bearbeitung hält alle synchron.",
+      "items": {
+        "boards": {
+          "label": "Boards",
+          "title": "Jedem Projekt seinen eigenen Raum.",
+          "description": "Boards gruppieren Notizen nach Projekt, Kontext oder Ordner. Füge ein Titelbild hinzu, markiere Favoriten und finde alles mit einem einzigen Suchbegriff.",
+          "points": {
+            "one": "Titelbilder aus deinen Uploads oder von Unsplash",
+            "two": "Favoriten, Zuletzt verwendet und Sofortsuche"
+          }
+        },
+        "editor": {
+          "label": "Markdown-Editor",
+          "title": "Schreib Klartext, lies es schön formatiert.",
+          "description": "Ein Markdown-Editor mit Formatierungsleiste für Einsteiger und Tastenkürzeln für alle anderen. Bilder und Anhänge leben direkt in der Notiz.",
+          "points": {
+            "one": "Bilder und Dateianhänge in jeder Notiz",
+            "two": "Vollständiger Versionsverlauf mit Kommentaren"
+          }
+        },
+        "collaboration": {
+          "label": "Live-Zusammenarbeit",
+          "title": "Gemeinsam bearbeiten, in Echtzeit.",
+          "description": "Mehrere Personen können gleichzeitig an derselben Notiz arbeiten, mit Anwesenheitsanzeige. Teile Boards mit deinem Team oder veröffentliche Notizen per Link.",
+          "points": {
+            "one": "Anwesenheit und Live-Synchronisierung per SSE",
+            "two": "Links mit Passwort, Ablaufdatum oder Einmalzugriff"
+          }
+        }
+      },
+      "snippet": {
+        "heading": "Release Notes",
+        "done": "Sitzungen verschlüsseln",
+        "todo": "v1.5 ausliefern"
+      }
+    },
+    "photos": {
+      "by": "Foto von",
+      "on": "auf",
+      "alt": {
+        "boards": "Bunte Haftnotizen an einer Pinnwand",
+        "editor": "Person schreibt in ein Notizbuch neben Laptop und Kaffee",
+        "collaboration": "Team arbeitet gemeinsam an Laptops um einen Tisch",
+        "encryption": "Rotes Vorhängeschloss auf einer Computertastatur",
+        "selfHost": "Netzwerkkabel an einem Server-Rack"
+      }
     }
   }
 }

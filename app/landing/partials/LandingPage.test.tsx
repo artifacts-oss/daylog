@@ -1,20 +1,12 @@
 import { act, fireEvent, render, screen } from '@testing-library/react';
-import type { ReactNode } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import messages from '@/messages/en.json';
 import LandingPage from './LandingPage';
 import { INSTALL_COMMANDS } from './InstallSnippet';
+import { LANDING_PHOTOS } from '../lib/photos';
 
 vi.mock('@/components/LocaleSwitcher', () => ({ default: () => null }));
 vi.mock('@/components/NavThemeToggle', () => ({ default: () => null }));
-vi.mock('framer-motion', () => ({
-  MotionConfig: ({ children }: { children: ReactNode }) => children,
-  motion: {
-    div: ({ children, className }: { children: ReactNode; className?: string }) => (
-      <div className={className}>{children}</div>
-    ),
-  },
-}));
 
 const t = messages.LandingPage;
 
@@ -37,18 +29,33 @@ function hrefsOf(name: string) {
 describe('LandingPage', () => {
   beforeAll(() => {
     Object.assign(navigator, { clipboard: { writeText: vi.fn(async () => undefined) } });
+    // framer-motion's whileInView needs it; jsdom has none.
+    window.IntersectionObserver = class {
+      readonly root = null;
+      readonly rootMargin = '';
+      readonly thresholds = [];
+      observe() {}
+      unobserve() {}
+      disconnect() {}
+      takeRecords() {
+        return [];
+      }
+    };
   });
 
-  it('renders the hero, every feature and the footer', () => {
+  it('renders the hero, the showcase, every feature and the footer', () => {
     renderLanding();
 
-    expect(screen.getByRole('heading', { level: 1, name: t.hero.title })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: `${t.hero.title} ${t.hero.titleHighlight}` }),
+    ).toBeInTheDocument();
     expect(screen.getByText('Apache-2.0 · v1.4.0')).toBeInTheDocument();
-    Object.values(t.features.items).forEach(({ title }) => {
+    [...Object.values(t.showcase.items), ...Object.values(t.features.items)].forEach(({ title }) => {
       expect(screen.getByRole('heading', { level: 3, name: title })).toBeInTheDocument();
     });
-    expect(screen.getByText(t.preview.boardNames.journal)).toBeInTheDocument();
-    expect(screen.getByText('48 notes')).toBeInTheDocument();
+    // Dashboard preview and boards showcase card.
+    expect(screen.getAllByText(t.preview.boardNames.journal)).toHaveLength(2);
+    expect(screen.getAllByText('48 notes')).toHaveLength(2);
     expect(screen.getByText('Footer')).toBeInTheDocument();
   });
 
@@ -71,6 +78,22 @@ describe('LandingPage', () => {
 
     expect(hrefsOf(t.nav.openApp).every((href) => href === '/')).toBe(true);
     expect(screen.queryByRole('link', { name: t.nav.signIn })).not.toBeInTheDocument();
+  });
+
+  it('shows the Unsplash photos with photographer credits', () => {
+    renderLanding();
+
+    (['boards', 'editor', 'collaboration', 'encryption', 'selfHost'] as const).forEach((key) => {
+      const image = screen.getByAltText(t.photos.alt[key]);
+      // next/image may wrap the URL in its optimizer route outside the app config.
+      expect(decodeURIComponent(image.getAttribute('src') ?? '')).toContain(LANDING_PHOTOS[key].src);
+    });
+    Object.values(LANDING_PHOTOS).forEach(({ author, username }) => {
+      expect(screen.getByRole('link', { name: author })).toHaveAttribute(
+        'href',
+        `https://unsplash.com/@${username}?utm_source=daylog&utm_medium=referral`,
+      );
+    });
   });
 
   it('copies the install commands', async () => {

@@ -4,8 +4,14 @@ import LocaleSwitcher from '@/components/LocaleSwitcher';
 import NavThemeToggle from '@/components/NavThemeToggle';
 import { Button } from '@/components/ui/button';
 import { REPOSITORY_URL } from '@/lib/landing';
-import { FAST } from '@/lib/motion';
-import { MotionConfig, motion } from 'framer-motion';
+import {
+  MotionConfig,
+  motion,
+  type Transition,
+  useScroll,
+  useSpring,
+  type Variants,
+} from 'framer-motion';
 import {
   ArrowRight,
   Check,
@@ -13,25 +19,23 @@ import {
   HardDrive,
   History,
   KeyRound,
-  LayoutGrid,
   Lock,
-  PenLine,
   Search,
   Share2,
-  Users,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ReactNode } from 'react';
+import { LANDING_PHOTOS } from '../lib/photos';
+import FeatureShowcase from './FeatureShowcase';
 import InstallSnippet from './InstallSnippet';
-import LandingPreview from './LandingPreview';
+import LandingHero from './LandingHero';
+import ParallaxImage, { PhotoCredit } from './ParallaxImage';
 
+// Boards, editor and collaboration have their own showcase rows above the grid.
 const FEATURES: { key: string; icon: LucideIcon }[] = [
-  { key: 'boards', icon: LayoutGrid },
-  { key: 'editor', icon: PenLine },
-  { key: 'collaboration', icon: Users },
   { key: 'history', icon: History },
   { key: 'sharing', icon: Share2 },
   { key: 'encryption', icon: Lock },
@@ -49,8 +53,19 @@ const SECURITY_BADGES = [
   { label: 'TOTP 2FA', className: 'bg-accent-yellow text-text-accent-yellow' },
   { label: 'CSP nonce', className: 'bg-secondary text-foreground' },
   { label: 'Rate limiting', className: 'alert-danger' },
-  { label: 'Apache-2.0', className: 'bg-secondary text-foreground' },
 ];
+
+// Slower sibling of FAST for content entering on scroll.
+const REVEAL: Transition = { duration: 0.4, ease: [0.23, 1, 0.32, 1] };
+
+const GRID: Variants = {
+  hidden: {},
+  visible: { transition: { staggerChildren: 0.06 } },
+};
+const GRID_ITEM: Variants = {
+  hidden: { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0, transition: REVEAL },
+};
 
 type LandingPageProps = {
   isLoggedIn: boolean;
@@ -62,10 +77,10 @@ type LandingPageProps = {
 function Reveal({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: 16 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-64px' }}
-      transition={FAST}
+      transition={REVEAL}
       className={className}
     >
       {children}
@@ -89,13 +104,25 @@ function SectionHeading({
       <p className="text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
         {label}
       </p>
-      <h2 className="mt-3 text-[24px] md:text-[32px] font-bold tracking-tight text-foreground">
+      <h2 className="mt-3 text-[24px] md:text-[36px] font-bold tracking-tight text-foreground">
         {title}
       </h2>
       {description && (
         <p className="mt-4 text-base text-muted-foreground">{description}</p>
       )}
     </div>
+  );
+}
+
+function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 200, damping: 40, restDelta: 0.001 });
+  return (
+    <motion.div
+      aria-hidden="true"
+      style={{ scaleX }}
+      className="fixed inset-x-0 top-0 z-50 h-[3px] origin-left bg-accent-yellow"
+    />
   );
 }
 
@@ -116,7 +143,8 @@ export default function LandingPage({
   return (
     <MotionConfig reducedMotion="user">
       <div className="min-h-screen bg-background text-foreground">
-        <header className="sticky top-0 z-40 border-b border-border bg-background/80 backdrop-blur-md">
+        <ScrollProgress />
+        <header className="sticky top-0 z-40 border-b border-border bg-background/75 backdrop-blur-md">
           <nav
             aria-label={t('nav.label')}
             className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 md:px-6 lg:px-8"
@@ -153,52 +181,21 @@ export default function LandingPage({
         </header>
 
         <main>
-          <section className="relative overflow-hidden">
-            <div className="pointer-events-none absolute inset-0 -z-0" aria-hidden="true">
-              <div className="absolute left-[-10%] top-[-20%] h-[50%] w-[40%] rounded-full bg-primary/5 blur-[120px]" />
-              <div className="absolute bottom-[-10%] right-[-10%] h-[40%] w-[35%] rounded-full bg-primary/5 blur-[120px]" />
-            </div>
-            <div className="relative mx-auto max-w-7xl px-4 pb-16 pt-16 md:px-6 md:pt-24 lg:px-8">
-              <motion.div
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={FAST}
-                className="mx-auto max-w-3xl text-center"
-              >
-                <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card px-3 py-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground">
-                  <span className="h-1.5 w-1.5 rounded-full bg-accent-yellow" aria-hidden="true" />
-                  {t('hero.eyebrow')}
-                </p>
-                <h1 className="mt-6 text-[36px] font-extrabold leading-[1.1] tracking-tight text-foreground md:text-[56px]">
-                  {t('hero.title')}
-                </h1>
-                <p className="mx-auto mt-6 max-w-2xl text-base text-muted-foreground md:text-lg">
-                  {t('hero.description')}
-                </p>
-                <div className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                  <Button size="lg" className="w-full font-bold sm:w-auto" asChild>
-                    <Link href={primaryCta.href}>
-                      {primaryCta.label}
-                      <ArrowRight className="ml-2 h-4 w-4" />
-                    </Link>
-                  </Button>
-                  <Button size="lg" variant="outline" className="w-full font-bold sm:w-auto" asChild>
-                    <a href="#self-host">{t('hero.secondaryCta')}</a>
-                  </Button>
-                </div>
-                <p className="mt-6 text-[12px] font-medium uppercase text-muted-foreground/70">
-                  {t('hero.meta', { version })}
-                </p>
-              </motion.div>
+          <LandingHero cta={primaryCta} version={version} />
 
-              <motion.div
-                initial={{ opacity: 0, y: 24 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ ...FAST, delay: 0.08 }}
-                className="mt-16"
-              >
-                <LandingPreview />
-              </motion.div>
+          <section id="highlights" className="overflow-hidden border-t border-border">
+            <div className="mx-auto max-w-7xl px-4 py-24 md:px-6 md:py-32 lg:px-8">
+              <Reveal>
+                <SectionHeading
+                  label={t('showcase.label')}
+                  title={t('showcase.title')}
+                  description={t('showcase.description')}
+                  centered
+                />
+              </Reveal>
+              <div className="mt-20">
+                <FeatureShowcase />
+              </div>
             </div>
           </section>
 
@@ -212,28 +209,36 @@ export default function LandingPage({
                   centered
                 />
               </Reveal>
-              <ul className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <motion.ul
+                variants={GRID}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: '-64px' }}
+                className="mt-14 grid gap-4 sm:grid-cols-2 lg:grid-cols-3"
+              >
                 {FEATURES.map(({ key, icon: Icon }) => (
-                  <li key={key}>
-                    <Reveal className="h-full rounded-[20px] border border-border bg-card p-6 transition-colors hover:border-foreground/20">
-                      <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-secondary text-foreground">
-                        <Icon className="h-5 w-5" aria-hidden="true" />
-                      </span>
-                      <h3 className="mt-5 text-base font-bold text-foreground">
-                        {t(`features.items.${key}.title`)}
-                      </h3>
-                      <p className="mt-2 text-sm text-muted-foreground">
-                        {t(`features.items.${key}.description`)}
-                      </p>
-                    </Reveal>
-                  </li>
+                  <motion.li
+                    key={key}
+                    variants={GRID_ITEM}
+                    className="group h-full rounded-[20px] border border-border bg-card p-6 transition-[border-color,transform] duration-200 hover:-translate-y-1 hover:border-foreground/20"
+                  >
+                    <span className="flex h-10 w-10 items-center justify-center rounded-[12px] bg-secondary text-foreground transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <h3 className="mt-5 text-base font-bold text-foreground">
+                      {t(`features.items.${key}.title`)}
+                    </h3>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {t(`features.items.${key}.description`)}
+                    </p>
+                  </motion.li>
                 ))}
-              </ul>
+              </motion.ul>
             </div>
           </section>
 
-          <section id="security" className="border-t border-border">
-            <div className="mx-auto grid max-w-7xl items-center gap-12 px-4 py-20 md:px-6 md:py-24 lg:grid-cols-2 lg:px-8">
+          <section id="security" className="overflow-hidden border-t border-border">
+            <div className="mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-4 py-20 md:px-6 md:py-28 lg:grid-cols-2 lg:px-8">
               <Reveal>
                 <SectionHeading
                   label={t('security.label')}
@@ -256,32 +261,53 @@ export default function LandingPage({
                   ))}
                 </ul>
               </Reveal>
-              <Reveal className="rounded-[20px] border border-border bg-card p-8 md:p-10">
-                <span className="flex h-12 w-12 items-center justify-center rounded-[12px] bg-primary text-primary-foreground">
-                  <Lock className="h-6 w-6" aria-hidden="true" />
-                </span>
-                <p className="mt-6 text-[24px] font-bold tracking-tight text-foreground">
-                  {t('security.cardTitle')}
-                </p>
-                <p className="mt-2 text-sm text-muted-foreground">
-                  {t('security.cardDescription')}
-                </p>
-                <ul className="mt-8 flex flex-wrap gap-2">
-                  {SECURITY_BADGES.map(({ label, className }) => (
-                    <li
-                      key={label}
-                      className={`rounded-[6px] px-2.5 py-1 font-mono text-[12px] font-medium ${className}`}
-                    >
-                      {label}
-                    </li>
-                  ))}
-                </ul>
+              <Reveal>
+                <ParallaxImage
+                  photo={LANDING_PHOTOS.encryption}
+                  alt={t('photos.alt.encryption')}
+                  strength={64}
+                  credit={false}
+                  className="aspect-[4/5] rounded-[20px] border border-border sm:aspect-[4/3] lg:aspect-[4/5]"
+                >
+                  <div className="absolute inset-x-4 bottom-4 rounded-[20px] border border-border bg-card/90 p-6 backdrop-blur-md md:inset-x-6 md:bottom-6 md:p-8">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-[12px] bg-primary text-primary-foreground">
+                      <Lock className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <p className="mt-5 text-[24px] font-bold tracking-tight text-foreground">
+                      {t('security.cardTitle')}
+                    </p>
+                    <p className="mt-2 text-sm text-muted-foreground">
+                      {t('security.cardDescription')}
+                    </p>
+                    <ul className="mt-6 flex flex-wrap gap-2">
+                      {SECURITY_BADGES.map(({ label, className }) => (
+                        <li
+                          key={label}
+                          className={`rounded-[6px] px-2.5 py-1 font-mono text-[12px] font-medium ${className}`}
+                        >
+                          {label}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                </ParallaxImage>
+                <PhotoCredit photo={LANDING_PHOTOS.encryption} className="mt-3 text-right text-muted-foreground" />
               </Reveal>
             </div>
           </section>
 
-          <section id="self-host" className="border-t border-border bg-muted/40">
-            <div className="mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 py-20 md:px-6 md:py-24 lg:grid-cols-[1fr_1.2fr] lg:px-8">
+          {/* Scoped `dark` class: the section keeps the dark tokens over its photo in either theme. */}
+          <section id="self-host" className="dark relative overflow-hidden text-foreground">
+            <ParallaxImage
+              photo={LANDING_PHOTOS.selfHost}
+              alt={t('photos.alt.selfHost')}
+              strength={140}
+              sizes="100vw"
+              className="absolute inset-0"
+            >
+              <div className="absolute inset-0 bg-gradient-to-r from-background/95 via-background/85 to-background/60" />
+            </ParallaxImage>
+            <div className="relative mx-auto grid max-w-7xl grid-cols-1 gap-12 px-4 py-24 md:px-6 md:py-32 lg:grid-cols-[1fr_1.2fr] lg:px-8">
               <Reveal>
                 <SectionHeading
                   label={t('selfHost.label')}
@@ -312,10 +338,10 @@ export default function LandingPage({
                   href={`${REPOSITORY_URL}#production-installation-docker-compose`}
                   target="_blank"
                   rel="noopener"
-                  className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-foreground underline-offset-4 hover:underline"
+                  className="group mt-4 inline-flex items-center gap-1 text-sm font-semibold text-foreground underline-offset-4 hover:underline"
                 >
                   {t('selfHost.docs')}
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                 </a>
               </Reveal>
             </div>
@@ -323,23 +349,40 @@ export default function LandingPage({
 
           <section className="border-t border-border">
             <div className="mx-auto max-w-7xl px-4 py-20 md:px-6 md:py-24 lg:px-8">
-              <Reveal className="rounded-[20px] border-2 border-dashed border-border bg-secondary px-6 py-14 text-center md:px-12">
-                <h2 className="text-[24px] font-bold tracking-tight text-foreground md:text-[32px]">
-                  {t('cta.title')}
-                </h2>
-                <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground">
-                  {t('cta.description')}
-                </p>
-                <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                  <Button size="lg" className="w-full font-bold sm:w-auto" asChild>
-                    <Link href={primaryCta.href}>{primaryCta.label}</Link>
-                  </Button>
-                  <Button size="lg" variant="ghost" className="w-full font-bold text-muted-foreground sm:w-auto" asChild>
-                    <a href={REPOSITORY_URL} target="_blank" rel="noopener">
-                      <GithubIcon className="mr-2 h-4 w-4" aria-hidden="true" />
-                      {t('cta.github')}
-                    </a>
-                  </Button>
+              <Reveal className="relative overflow-hidden rounded-[20px] border-2 border-dashed border-border bg-secondary px-6 py-16 text-center md:px-12">
+                <motion.div
+                  aria-hidden="true"
+                  animate={{ x: [0, -60, 0], y: [0, 40, 0] }}
+                  transition={{ duration: 14, repeat: Infinity, ease: 'easeInOut' }}
+                  className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent-yellow/30 blur-3xl"
+                />
+                <motion.div
+                  aria-hidden="true"
+                  animate={{ x: [0, 70, 0], y: [0, -30, 0] }}
+                  transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
+                  className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-accent-pink/50 blur-3xl"
+                />
+                <div className="relative">
+                  <h2 className="text-[24px] font-bold tracking-tight text-foreground md:text-[36px]">
+                    {t('cta.title')}
+                  </h2>
+                  <p className="mx-auto mt-4 max-w-xl text-base text-muted-foreground">
+                    {t('cta.description')}
+                  </p>
+                  <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+                    <Button size="lg" className="group w-full font-bold sm:w-auto" asChild>
+                      <Link href={primaryCta.href}>
+                        {primaryCta.label}
+                        <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
+                      </Link>
+                    </Button>
+                    <Button size="lg" variant="ghost" className="w-full font-bold text-muted-foreground sm:w-auto" asChild>
+                      <a href={REPOSITORY_URL} target="_blank" rel="noopener">
+                        <GithubIcon className="mr-2 h-4 w-4" aria-hidden="true" />
+                        {t('cta.github')}
+                      </a>
+                    </Button>
+                  </div>
                 </div>
               </Reveal>
             </div>

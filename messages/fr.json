@@ -907,10 +907,16 @@
     },
     "hero": {
       "eyebrow": "Open source · Auto-hébergé",
-      "title": "Vos notes et tableaux, sur votre propre serveur.",
+      "title": "Vos notes et tableaux,",
       "description": "daylog est un espace de travail markdown multi-utilisateur que vous hébergez vous-même : organisez vos notes en tableaux, éditez à plusieurs en temps réel et gardez le contrôle de chaque mot.",
       "secondaryCta": "L'auto-héberger",
-      "meta": "Apache-2.0 · v{version}"
+      "meta": "Apache-2.0 · v{version}",
+      "titleHighlight": "sur votre propre serveur.",
+      "chips": {
+        "encrypted": "Chiffré au repos",
+        "live": "3 en édition",
+        "history": "Version 12 enregistrée"
+      }
     },
     "preview": {
       "breadcrumb": "Accueil",
@@ -936,18 +942,6 @@
       "title": "Tout ce qu'une app de notes doit offrir, rien qui vous échappe.",
       "description": "Une app Next.js, PostgreSQL et Redis. Aucun cloud tiers, aucun verrouillage.",
       "items": {
-        "boards": {
-          "title": "Tableaux",
-          "description": "Regroupez vos notes par projet, contexte ou dossier, avec images de couverture et favoris."
-        },
-        "editor": {
-          "title": "Éditeur Markdown",
-          "description": "Texte brut ou Markdown avec barre de mise en forme, images et pièces jointes."
-        },
-        "collaboration": {
-          "title": "Collaboration en direct",
-          "description": "Plusieurs personnes éditent la même note en même temps, avec indicateurs de présence."
-        },
         "history": {
           "title": "Historique des versions",
           "description": "Chaque modification est suivie : parcourez les anciennes versions et commentez-les."
@@ -1026,6 +1020,56 @@
       "title": "Écrivez selon vos propres règles.",
       "description": "Créez votre espace, invitez votre équipe et gardez la pleine propriété de vos notes.",
       "github": "Étoile sur GitHub"
+    },
+    "showcase": {
+      "label": "Points forts",
+      "title": "Pensé pour votre façon de réfléchir et de travailler.",
+      "description": "D'une idée rapide au wiki d'équipe : les tableaux organisent, l'éditeur reste lisible et l'édition en direct synchronise tout le monde.",
+      "items": {
+        "boards": {
+          "label": "Tableaux",
+          "title": "Un espace dédié pour chaque projet.",
+          "description": "Les tableaux regroupent vos notes par projet, contexte ou dossier. Ajoutez une couverture, marquez vos favoris et retrouvez tout avec un seul mot-clé.",
+          "points": {
+            "one": "Couvertures depuis vos fichiers ou Unsplash",
+            "two": "Favoris, récents et recherche instantanée"
+          }
+        },
+        "editor": {
+          "label": "Éditeur Markdown",
+          "title": "Écrivez en texte brut, lisez avec élégance.",
+          "description": "Un éditeur Markdown avec barre de mise en forme pour débuter et raccourcis pour les autres. Images et pièces jointes vivent dans la note.",
+          "points": {
+            "one": "Images et pièces jointes dans chaque note",
+            "two": "Historique complet des versions avec commentaires"
+          }
+        },
+        "collaboration": {
+          "label": "Collaboration en direct",
+          "title": "Éditez ensemble, en temps réel.",
+          "description": "Plusieurs personnes peuvent travailler sur la même note en même temps, avec des indicateurs de présence. Partagez des tableaux avec votre équipe ou publiez des notes par lien.",
+          "points": {
+            "one": "Présence et synchronisation en direct via SSE",
+            "two": "Liens avec mot de passe, expiration ou accès unique"
+          }
+        }
+      },
+      "snippet": {
+        "heading": "Notes de version",
+        "done": "Chiffrer les sessions",
+        "todo": "Livrer la v1.5"
+      }
+    },
+    "photos": {
+      "by": "Photo de",
+      "on": "sur",
+      "alt": {
+        "boards": "Notes adhésives colorées épinglées sur un tableau",
+        "editor": "Personne écrivant dans un carnet à côté d'un ordinateur et d'un café",
+        "collaboration": "Équipe travaillant ensemble sur des ordinateurs autour d'une table",
+        "encryption": "Cadenas rouge posé sur un clavier d'ordinateur",
+        "selfHost": "Câbles réseau branchés sur une baie de serveurs"
+      }
     }
   }
 }

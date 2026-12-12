@@ -907,10 +907,16 @@
     },
     "hero": {
       "eyebrow": "Open source · Self-hosted",
-      "title": "Your notes and boards, on your own server.",
+      "title": "Your notes and boards,",
       "description": "daylog is a multi-user markdown workspace you run yourself: organize notes in boards, edit together in real time and keep every word under your control.",
       "secondaryCta": "Self-host it",
-      "meta": "Apache-2.0 · v{version}"
+      "meta": "Apache-2.0 · v{version}",
+      "titleHighlight": "on your own server.",
+      "chips": {
+        "encrypted": "Encrypted at rest",
+        "live": "3 editing now",
+        "history": "Version 12 saved"
+      }
     },
     "preview": {
       "breadcrumb": "Home",
@@ -936,18 +942,6 @@
       "title": "Everything a notes app needs, nothing you don't control.",
       "description": "One Next.js app, PostgreSQL and Redis. No third-party cloud, no lock-in.",
       "items": {
-        "boards": {
-          "title": "Boards",
-          "description": "Group notes by project, context or folder, with cover images and favorites."
-        },
-        "editor": {
-          "title": "Markdown editor",
-          "description": "Plain text or Markdown with a formatting toolbar, images and file attachments."
-        },
-        "collaboration": {
-          "title": "Live collaboration",
-          "description": "Several people edit the same note at once, with presence indicators."
-        },
         "history": {
           "title": "Version history",
           "description": "Every change is tracked: browse past versions and comment on them."
@@ -1026,6 +1020,56 @@
       "title": "Start writing on your own terms.",
       "description": "Create your workspace, invite your team and keep full ownership of your notes.",
       "github": "Star on GitHub"
+    },
+    "showcase": {
+      "label": "Highlights",
+      "title": "Designed around the way you think and work.",
+      "description": "From a quick idea to a shared team wiki: boards keep it organized, the editor keeps it readable and live editing keeps everyone in sync.",
+      "items": {
+        "boards": {
+          "label": "Boards",
+          "title": "Give every project its own space.",
+          "description": "Boards group notes by project, context or folder. Add a cover image, favorite what matters and find anything with a single keyword.",
+          "points": {
+            "one": "Cover images from your uploads or Unsplash",
+            "two": "Favorites, recents and instant search"
+          }
+        },
+        "editor": {
+          "label": "Markdown editor",
+          "title": "Write in plain text, read beautifully.",
+          "description": "A Markdown editor with a formatting toolbar for beginners and shortcuts for everyone else. Images and attachments live right inside the note.",
+          "points": {
+            "one": "Images and file attachments in every note",
+            "two": "Full version history with comments"
+          }
+        },
+        "collaboration": {
+          "label": "Live collaboration",
+          "title": "Edit together, in real time.",
+          "description": "Several people can work on the same note at once, with presence indicators showing who is editing. Share boards with your team or publish notes by link.",
+          "points": {
+            "one": "Presence indicators and live sync over SSE",
+            "two": "Share by link with password, expiry or one-time access"
+          }
+        }
+      },
+      "snippet": {
+        "heading": "Release notes",
+        "done": "Encrypt sessions",
+        "todo": "Ship v1.5"
+      }
+    },
+    "photos": {
+      "by": "Photo by",
+      "on": "on",
+      "alt": {
+        "boards": "Colorful sticky notes pinned to a board",
+        "editor": "Person writing in a notebook next to a laptop and coffee",
+        "collaboration": "Team working together on laptops around a table",
+        "encryption": "Red padlock resting on a computer keyboard",
+        "selfHost": "Network cables connected to a server rack"
+      }
     }
   }
 }
