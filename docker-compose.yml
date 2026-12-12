@@ -3,10 +3,16 @@ services:
     image: postgres:16
     container_name: daylog-db
     restart: always
-    env_file: 
-      - .env
-    ports:
-      - 5432:5432
+    # Only the database settings: env_file would also hand ENCRYPTION_MASTER_KEY and the
+    # other app secrets to this container.
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+    # Not published on the host: only the app reaches it, over the compose network.
+    # To connect from the host itself (backups, psql), bind to loopback only:
+    # ports:
+    #   - 127.0.0.1:5432:5432
     healthcheck:
       test:
         [
@@ -23,8 +29,13 @@ services:
     image: redis:7-alpine
     container_name: daylog-redis
     restart: always
-    ports:
-      - 6379:6379
+    # Password-protected and not published on the host.
+    command: ['redis-server', '--requirepass', '${REDIS_PASSWORD:?set REDIS_PASSWORD in .env, see README}']
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD}
+    # To reach it from the host (running the app with npm), bind to loopback only:
+    # ports:
+    #   - 127.0.0.1:6379:6379
     healthcheck:
       test: ['CMD', 'redis-cli', 'ping']
       interval: 5s

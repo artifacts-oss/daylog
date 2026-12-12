@@ -1,7 +1,7 @@
 'use client';
 
 import OTPInputWrapper from '@/components/OTPInputWrapper';
-import { generateTOTPSecret, generateTOTPUrl } from '@/utils/totp';
+import { generateTOTPSecret, generateTOTPUrl } from '@/utils/totpSetup';
 import { DevicePhoneMobileIcon } from '@heroicons/react/24/outline';
 import { QRCodeSVG } from 'qrcode.react';
 import { AlertOctagon } from 'lucide-react';

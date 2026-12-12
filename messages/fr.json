@@ -378,11 +378,10 @@
   },
   "Backup": {
     "title": "Sauvegarde",
-    "description": "Enregistrez ou exportez toutes vos donnees dans un fichier JSON. Selon le volume de vos donnees, cela peut prendre un certain temps. Veuillez ne pas actualiser cette page avant l'apparition de la boite de dialogue d'enregistrement du fichier.",
-    "copied": "Copie !",
-    "copyJson": "Copier le JSON",
-    "processing": "Traitement...",
-    "download": "Telecharger les donnees"
+    "description": "Exportez tous vos tableaux, notes et images dans un fichier ZIP. Restez sur cette page jusqu'au début du téléchargement.",
+    "download": "Télécharger le ZIP",
+    "preparing": "Préparation de l'export…",
+    "exportError": "L'export a échoué. Veuillez réessayer."
   },
   "DangerZone": {
     "label": "Zone dangereuse",

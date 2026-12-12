@@ -2,7 +2,7 @@
 
 ![daylog_portrait](resources/readme_logo.png)
 
-[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=artifacts-oss_daylog&metric=alert_status&token=454f2e190f81f0af13315e8abff724843c1e5665)](https://sonarcloud.io/summary/new_code?id=artifacts-oss_daylog)
+[![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=artifacts-oss_daylog&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=artifacts-oss_daylog)
 
 ✨ A board based simple text and markdown notes web application.
 
@@ -70,13 +70,32 @@ Download the .env.example file and rename it to .env.
 wget https://github.com/artifacts-oss/daylog/releases/latest/download/default.env.example -O .env
 ```
 
-You can keep the default values or you can change them.
+Replace the placeholder passwords and generate the encryption master key (on macOS use `sed -i ''`):
+
+```bash
+sed -i \
+  -e "s|^POSTGRES_PASSWORD=.*|POSTGRES_PASSWORD=$(openssl rand -hex 24)|" \
+  -e "s|^REDIS_PASSWORD=.*|REDIS_PASSWORD=$(openssl rand -hex 24)|" \
+  -e "s|^#ENCRYPTION_MASTER_KEY=.*|ENCRYPTION_MASTER_KEY='$(openssl rand -hex 32)'|" \
+  .env
+```
+
+Set `NEXT_PUBLIC_APP_URL` to the URL users will open (e.g. `https://notes.example.com`). Keep a backup of
+`.env`: the database password and `ENCRYPTION_MASTER_KEY` cannot be recovered from the running instance.
 
 3. **Run docker compose:**
 
 ```bash
 docker compose up -d
 ```
+
+PostgreSQL and Redis are only reachable by the app over the compose network; their ports are not published
+on the host. Put daylog behind a reverse proxy with HTTPS (see [SECURITY.md](SECURITY.md#security-model)).
+
+> **Upgrading from 1.4.0 or earlier:** Redis now requires a password. Add `REDIS_PASSWORD=<random value>` to
+> your `.env` and change `REDIS_URL` to `redis://:${REDIS_PASSWORD}@redis:6379`, otherwise
+> `docker compose up` stops with `required variable REDIS_PASSWORD is missing a value`.
+> Do not change `POSTGRES_PASSWORD` of an existing installation: the database keeps the password it was created with.
 
 ### Production Installation (Docker Hub)
 
@@ -95,7 +114,7 @@ docker run -d \
 --name daylog-db \
 --network daylog-net \
 -e POSTGRES_USER=postgres \
--e POSTGRES_PASSWORD=postgres \
+-e POSTGRES_PASSWORD=<postgres-password> \
 -e POSTGRES_DB=daylog \
 -v daylog_data:/var/lib/postgresql/data \
 postgres:16
@@ -108,8 +127,11 @@ docker run -d \
 --name daylog-redis \
 --network daylog-net \
 -v daylog_redis:/data \
-redis:7-alpine
+redis:7-alpine redis-server --requirepass <redis-password>
 ```
+
+Replace `<postgres-password>` and `<redis-password>` with long random values (`openssl rand -hex 24`).
+Neither container publishes a port: only daylog reaches them through `daylog-net`.
 
 4. **Run daylog container:**
 
@@ -119,8 +141,10 @@ docker run -d \
  --network daylog-net \
  -p 3000:3000 \
  -v daylog_storage:/app/storage \
- -e DATABASE_URL=postgresql://postgres:postgres@daylog-db:5432/daylog?schema=public \
- -e REDIS_URL=redis://daylog-redis:6379 \
+ -e DATABASE_URL='postgresql://postgres:<postgres-password>@daylog-db:5432/daylog?schema=public' \
+ -e REDIS_URL='redis://:<redis-password>@daylog-redis:6379' \
+ -e NEXT_PUBLIC_APP_URL=https://notes.example.com \
+ -e ENCRYPTION_MASTER_KEY=<output of: openssl rand -hex 32> \
  -e ENVIRONMENT=production \
  -e STORAGE_PATH=/app/storage \
  davidartifacts/daylog:latest
@@ -179,7 +203,9 @@ pm2 startup
    Configure a reverse proxy using Nginx or another web server to forward requests to your Node.js application.
 
 9. **Secure your application:**
-    Ensure your application is served over HTTPS and configure appropriate security headers.
+    Serve it over HTTPS, keep PostgreSQL and Redis off the public network, and set `ENCRYPTION_MASTER_KEY`
+    (`openssl rand -hex 32`) to enable field encryption. daylog already sends a Content-Security-Policy and the
+    other security headers. See [SECURITY.md](SECURITY.md#security-model).
 
 Your daylog application should now be running in a production environment.
 
@@ -202,7 +228,7 @@ Check the `.env` file to see the available environment variables.
 - [x] Improve production deployment instructions 🛠
 - [ ] And many more cool features in the future 🚀...
 
-### Build with
+### Built with
 
 - [NextJS](https://nextjs.org/)
 - [Prisma ORM](https://www.prisma.io/)
@@ -226,18 +252,37 @@ Check the `.env` file to see the available environment variables.
 
 ### Local Development
 
-To set up a local development environment for daylog, you can follow the same steps as Production but with this changes:
+The app runs on your machine with `npm run dev`; PostgreSQL and Redis run in Docker, published on loopback only.
 
-1. **Set up dev environment variable:**
-   Change `ENVIRONMENT` variable to `'development'`
-
-2. **Initialize the Prisma database:**
+1. **Install dependencies and create `.env`:**
 
 ```bash
-npx prisma deploy
+npm install
+cp .env.example .env
 ```
 
-1. **Run the development server:**
+2. **Point `.env` at the local services:**
+   set `ENVIRONMENT='development'` and `POSTGRES_HOST=localhost`, and use the local development `REDIS_URL`
+   (`redis://localhost:6379`, listed in `.env.example`).
+
+3. **Start PostgreSQL and Redis:**
+
+```bash
+docker compose -f docker-compose.dev.yml up -d
+```
+
+`docker-compose.dev.yml` binds both to `127.0.0.1` and reads `POSTGRES_*` from `.env`; its Redis has no password.
+(The production `docker-compose.yml` publishes neither port: if you run the app against it instead, uncomment
+the `127.0.0.1` port mappings of `db` and `redis` there and use the password-protected `REDIS_URL`.)
+
+4. **Initialize the Prisma database:**
+
+```bash
+npx prisma migrate deploy
+npx prisma generate
+```
+
+5. **Run the development server:**
 
 ```bash
 npm run dev
@@ -254,6 +299,12 @@ npm run test
 ```
 
 This will execute the test suite and provide feedback on the application's functionality.
+
+### Security
+
+Found a vulnerability? Please report it privately as described in [SECURITY.md](SECURITY.md); do not open a
+public issue. The same file explains the security model (what field encryption does and does not protect)
+and how to harden a deployment.
 
 ### Disclaimer
 

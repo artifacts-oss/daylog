@@ -14,6 +14,8 @@ code and pass once it was fixed.
 | `boardless-note.test.ts` | Owner checks on notes with a null `boardsId` |
 | `share-path.test.ts` | Sibling-directory traversal (`<storage>-evil/`) in the public share image route |
 | `backup.test.ts` | Backup export reading files outside `STORAGE_PATH` |
+| `cors.test.ts` | Foreign-origin writes reaching route handlers despite the proxy's 403 (`x-middleware-next` leaked) |
+| `csp.test.ts` | Pages without a nonce-based Content-Security-Policy (inline script injection, framing) |
 | `access-control.test.ts` | Anonymous `signupInit` creating admins; `getEntityPublicShare` leaking other users' link tokens |
 
 ## Running locally

@@ -3,9 +3,11 @@ import { Plus_Jakarta_Sans } from 'next/font/google';
 import localFont from 'next/font/local';
 import { NextIntlClientProvider } from 'next-intl';
 import { getLocale } from 'next-intl/server';
+import { headers } from 'next/headers';
 import './globals.css';
 import LocaleStorageSync from '../components/LocaleStorageSync';
 import MainLayout from './partials/MainLayout';
+import { NONCE_HEADER } from '@/utils/csp';
 
 const jakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
@@ -31,13 +33,14 @@ export default async function RootLayout({
   children: React.ReactNode;
 }>) {
   const locale = await getLocale();
+  const nonce = (await headers()).get(NONCE_HEADER) ?? undefined;
 
   return (
     <html lang={locale} suppressHydrationWarning>
       <body className={`${jakartaSans.variable} ${geistMono.variable} font-sans antialiased`}>
         <NextIntlClientProvider>
           <LocaleStorageSync />
-          <MainLayout>
+          <MainLayout nonce={nonce}>
             {children}
           </MainLayout>
         </NextIntlClientProvider>
