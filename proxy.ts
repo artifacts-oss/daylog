@@ -34,6 +34,26 @@ function isPublicPath(pathname: string): boolean {
   return false;
 }
 
+// Security headers and CSP for responses the proxy answers itself (redirects, 403, 429).
+function secured(res: NextResponse, csp: string): NextResponse {
+  Object.entries(SECURITY_CONFIG.HEADERS).forEach(([key, value]) => {
+    if (value) res.headers.set(key, value);
+  });
+  res.headers.set(CSP_HEADER, csp);
+  return res;
+}
+
+// A final response must not carry NextResponse.next()'s x-middleware-* headers:
+// with x-middleware-next Next ignores the status and keeps routing to the handler.
+// Cookies are dropped too: a rejected request changes nothing.
+function forbidden(from: NextResponse): NextResponse {
+  const headers = new Headers();
+  from.headers.forEach((value, key) => {
+    if (!key.startsWith('x-middleware-') && key !== 'set-cookie') headers.append(key, value);
+  });
+  return new NextResponse(null, { status: 403, headers });
+}
+
 export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
 
@@ -75,13 +95,16 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   
   // Add rate limiting headers
   if (!rateLimitResult.allowed) {
-    return new NextResponse('Too Many Requests', {
-      status: 429,
-      headers: {
-        ...getRateLimitHeaders(rateLimitResult.resetTime, rateLimitResult.remaining),
-        'Content-Type': 'text/plain',
-      },
-    });
+    return secured(
+      new NextResponse('Too Many Requests', {
+        status: 429,
+        headers: {
+          ...getRateLimitHeaders(rateLimitResult.resetTime, rateLimitResult.remaining),
+          'Content-Type': 'text/plain',
+        },
+      }),
+      csp,
+    );
   }
   
 Object.entries(getRateLimitHeaders(rateLimitResult.resetTime, rateLimitResult.remaining, SECURITY_CONFIG.RATE_LIMIT.GENERAL.MAX_REQUESTS)).forEach(([key, value]) => {
@@ -94,27 +117,18 @@ Object.entries(getRateLimitHeaders(rateLimitResult.resetTime, rateLimitResult.re
     const hostHeader = request.headers.get('Host');
     
     if (originHeader === null || hostHeader === null) {
-      return new NextResponse(null, {
-        status: 403,
-        headers: response.headers,
-      });
+      return forbidden(response);
     }
     
     let origin: URL;
     try {
       origin = new URL(originHeader);
     } catch {
-      return new NextResponse(null, {
-        status: 403,
-        headers: response.headers,
-      });
+      return forbidden(response);
     }
     
 if (origin.host !== hostHeader && !SECURITY_CONFIG.CORS.ALLOWED_ORIGINS.includes(originHeader)) {
-      return new NextResponse(null, {
-        status: 403,
-        headers: response.headers,
-      });
+      return forbidden(response);
     }
     
     // Add CORS headers for valid origins
@@ -164,9 +178,9 @@ if (origin.host !== hostHeader && !SECURITY_CONFIG.CORS.ALLOWED_ORIGINS.includes
     }
     
     if (!isLoggedIn) {
-      return NextResponse.redirect(
+      return secured(NextResponse.redirect(
         new URL(`/login?callbackUrl=${encodeURIComponent(pathname)}`, request.url)
-      );
+      ), csp);
     }
   }
 
@@ -185,7 +199,7 @@ if (origin.host !== hostHeader && !SECURITY_CONFIG.CORS.ALLOWED_ORIGINS.includes
     const adminData = await adminResponse.json();
     const adminExists = adminData.initialized;
     if (!adminExists) {
-      return NextResponse.redirect(new URL('/register/init', request.url));
+      return secured(NextResponse.redirect(new URL('/register/init', request.url)), csp);
     }
   } else {
     const adminResponse = await fetch(
@@ -200,7 +214,7 @@ if (origin.host !== hostHeader && !SECURITY_CONFIG.CORS.ALLOWED_ORIGINS.includes
     const adminData = await adminResponse.json();
     const adminExists = adminData.initialized;
     if (adminExists) {
-      return NextResponse.redirect(new URL('/login', request.url));
+      return secured(NextResponse.redirect(new URL('/login', request.url)), csp);
     }
   }
 
@@ -226,7 +240,7 @@ if (origin.host !== hostHeader && !SECURITY_CONFIG.CORS.ALLOWED_ORIGINS.includes
     if (isLoggedIn) {
       const callbackUrl = request.nextUrl.searchParams.get('callbackUrl');
       const redirectUrl = callbackUrl && callbackUrl.startsWith('/') ? callbackUrl : '/';
-      return NextResponse.redirect(new URL(redirectUrl, request.url));
+      return secured(NextResponse.redirect(new URL(redirectUrl, request.url)), csp);
     }
   }
 
@@ -241,7 +255,7 @@ if (origin.host !== hostHeader && !SECURITY_CONFIG.CORS.ALLOWED_ORIGINS.includes
     const allowData = await allowResponse.json();
     const allowRegistration = allowData.registration;
     if (!allowRegistration) {
-      return NextResponse.redirect(new URL(`/login?callbackUrl=${encodeURIComponent(pathname)}`, request.url));
+      return secured(NextResponse.redirect(new URL(`/login?callbackUrl=${encodeURIComponent(pathname)}`, request.url)), csp);
     }
     return response;
   }

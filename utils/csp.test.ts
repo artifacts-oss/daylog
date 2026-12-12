@@ -45,6 +45,10 @@ describe('buildContentSecurityPolicy', () => {
   });
 
   it('does not force HTTPS on plain-HTTP self-hosted instances', () => {
-    expect(buildContentSecurityPolicy('abc', false)).not.toContain('upgrade-insecure-requests');
+    const csp = buildContentSecurityPolicy('abc', false);
+
+    expect(csp).not.toContain('upgrade-insecure-requests');
+    expect(directives(csp).get('img-src')).toContain('http:');
+    expect(directives(csp).get('media-src')).toContain('http:');
   });
 });

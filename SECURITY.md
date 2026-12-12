@@ -56,5 +56,9 @@ What operators should know before exposing an instance:
   A password reset by email locks encrypted content until the previous password is entered.
 - **Public links** can carry a password, an expiry date and a one-time limit. A shared note or
   board is published as a decrypted snapshot.
-- Every response carries a nonce-based Content-Security-Policy, `X-Frame-Options: DENY`,
-  `X-Content-Type-Options: nosniff` and a strict referrer policy.
+- Every response, redirects and errors included, carries a nonce-based Content-Security-Policy,
+  `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff` and a strict referrer policy.
+  The policy allows images and media from any host, plain HTTP included, so notes can embed
+  pictures from LAN servers; scripts only run with the per-request nonce.
+- **Cross-origin writes** (non-GET requests whose `Origin` is missing or does not match the host or
+  `NEXT_PUBLIC_APP_URL`) are rejected with 403 before reaching any route or server action.

@@ -67,6 +67,8 @@ describe('proxy', () => {
 
     expect(response.status).toBe(429);
     expect(response.headers.get('Content-Type')).toBe('text/plain');
+    expect(response.headers.get('Content-Security-Policy')).toContain("script-src 'self' 'nonce-");
+    expect(response.headers.get('X-Frame-Options')).toBe('DENY');
   });
 
   it('sets the locale cookie when missing or different from the resolved one', async () => {
@@ -123,7 +125,11 @@ describe('proxy', () => {
         headers: { 'x-forwarded-for': `10.1.0.${++ipCounter}`, ...headers },
       });
 
-      expect((await proxy(request)).status).toBe(403);
+      const response = await proxy(request);
+      expect(response.status).toBe(403);
+      // With x-middleware-next Next would ignore the 403 and run the route anyway.
+      expect([...response.headers.keys()].filter((k) => k.startsWith('x-middleware-'))).toEqual([]);
+      expect(response.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'none'");
     });
 
     it('adds CORS headers for an allowed origin', async () => {
@@ -159,6 +165,8 @@ describe('proxy', () => {
       const response = await proxy(makeRequest('/boards'));
 
       expect(location(response)).toBe('/login?callbackUrl=%2Fboards');
+      expect(response.headers.get('Content-Security-Policy')).toContain("frame-ancestors 'none'");
+      expect(response.headers.get('X-Content-Type-Options')).toBe('nosniff');
     });
 
     it('redirects when the session endpoint fails', async () => {

@@ -252,18 +252,37 @@ Check the `.env` file to see the available environment variables.
 
 ### Local Development
 
-To set up a local development environment for daylog, you can follow the same steps as Production but with this changes:
+The app runs on your machine with `npm run dev`; PostgreSQL and Redis run in Docker, published on loopback only.
 
-1. **Set up dev environment variable:**
-   Change `ENVIRONMENT` variable to `'development'`
+1. **Install dependencies and create `.env`:**
 
-2. **Initialize the Prisma database:**
+```bash
+npm install
+cp .env.example .env
+```
+
+2. **Point `.env` at the local services:**
+   set `ENVIRONMENT='development'` and `POSTGRES_HOST=localhost`, and use the local development `REDIS_URL`
+   (`redis://localhost:6379`, listed in `.env.example`).
+
+3. **Start PostgreSQL and Redis:**
+
+```bash
+docker compose -f docker-compose.dev.yml up -d
+```
+
+`docker-compose.dev.yml` binds both to `127.0.0.1` and reads `POSTGRES_*` from `.env`; its Redis has no password.
+(The production `docker-compose.yml` publishes neither port: if you run the app against it instead, uncomment
+the `127.0.0.1` port mappings of `db` and `redis` there and use the password-protected `REDIS_URL`.)
+
+4. **Initialize the Prisma database:**
 
 ```bash
 npx prisma migrate deploy
+npx prisma generate
 ```
 
-3. **Run the development server:**
+5. **Run the development server:**
 
 ```bash
 npm run dev
