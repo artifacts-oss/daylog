@@ -1,29 +1,10 @@
 import crypto from 'crypto';
-import querystring from 'querystring';
 import { SECURITY_CONFIG } from '@/config/security';
 
-const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+// Browser-safe enrollment helpers live in totpSetup.ts; re-exported for server code.
+export { generateTOTPSecret, generateTOTPUrl } from './totpSetup';
 
-/**
- * Converts a given buffer to a Base32 encoded string.
- */
-function toBase32(buffer: Buffer) {
-  let bits = 0,
-    value = 0,
-    output = '';
-  for (let i = 0; i < buffer.length; i++) {
-    value = (value << 8) | buffer[i];
-    bits += 8;
-    while (bits >= 5) {
-      output += BASE32_ALPHABET[(value >>> (bits - 5)) & 31];
-      bits -= 5;
-    }
-  }
-  if (bits > 0) {
-    output += BASE32_ALPHABET[(value << (5 - bits)) & 31];
-  }
-  return output;
-}
+const BASE32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
 
 /**
  * Decodes a Base32-encoded string into a Buffer.
@@ -123,33 +104,4 @@ function generateTOTPAtTime(
     (hmac[offset + 3] & 0xff);
 
   return (code % 10 ** digits).toString().padStart(digits, '0');
-}
-
-/**
- * Generates a TOTP URL for use with authenticator apps.
- */
-export function generateTOTPUrl(
-  secret: string,
-  accountName: string,
-  issuer: string
-): string {
-  const params = querystring.stringify({
-    secret,
-    issuer,
-    algorithm: 'SHA1',
-    digits: SECURITY_CONFIG.MFA.DIGITS.toString(),
-    period: SECURITY_CONFIG.MFA.TIME_STEP.toString(),
-  });
-
-  return `otpauth://totp/${encodeURIComponent(issuer)}:${encodeURIComponent(
-    accountName
-  )}?${params}`;
-}
-
-/**
- * Generates a Time-based One-Time Password (TOTP) secret.
- */
-export function generateTOTPSecret(length: number = 20) {
-  const buffer = crypto.randomBytes(length);
-  return toBase32(buffer);
 }

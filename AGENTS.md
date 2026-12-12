@@ -44,7 +44,7 @@ Mutations use a mix of **Server Actions** (`'use server'` files in route-local `
 
 ### Proxy (`proxy.ts`)
 
-Next.js 16 successor of `middleware.ts`; runs on every request: general rate limiting (`utils/rateLimit`), locale cookie resolution (`i18n/config`), auth gating, and rewriting server-side fetches to `INTERNAL_APP_URL` (avoids SSL errors behind a reverse proxy). Public routes are the `PUBLIC_PATHS` allowlist plus prefix checks in `isPublicPath` (`/login/otp/`, `/login/reset/`, `/share/`, `/api/v1/share/`). **New unauthenticated routes must be added there.** Covered by `proxy.test.ts`.
+Next.js 16 successor of `middleware.ts`; runs on every request: general rate limiting (`utils/rateLimit`), security headers (`SECURITY_CONFIG.HEADERS`) plus a per-request nonce Content-Security-Policy (`utils/csp`; Next stamps the nonce on its scripts, so pages must render dynamically and inline scripts need the `x-nonce` header value), locale cookie resolution (`i18n/config`), auth gating, and rewriting server-side fetches to `INTERNAL_APP_URL` (avoids SSL errors behind a reverse proxy). Public routes are the `PUBLIC_PATHS` allowlist plus prefix checks in `isPublicPath` (`/login/otp/`, `/login/reset/`, `/share/`, `/api/v1/share/`). **New unauthenticated routes must be added there.** Covered by `proxy.test.ts`.
 
 ### Data Models (`prisma/schema.prisma`)
 
@@ -54,7 +54,7 @@ Next.js 16 successor of `middleware.ts`; runs on every request: general rate lim
 
 Cookie sessions (SameSite=Lax) backed by `Session` rows; TOTP 2FA; CSRF tokens on auth flows (`utils/csrf`, `api/v1/auth`); login rate limiting with account lockout; password reset and email via Nodemailer (`utils/email`).
 
-Primitives live in `utils/` (`crypto`, `totp`, `csrf`, `rateLimit`, `encryption`, `ssrf`, `fileAccess`). `config/security.ts` (`SECURITY_CONFIG`) centralizes password policy, session expiry, rate-limit windows and MFA constants — change tunables there, not inline.
+Primitives live in `utils/` (`crypto`, `totp` (browser-safe enrollment helpers in `totpSetup`: client components must not import Node built-ins, whose polyfills call `eval` and break the CSP), `csrf`, `rateLimit`, `encryption`, `ssrf`, `fileAccess`). `config/security.ts` (`SECURITY_CONFIG`) centralizes password policy, session expiry, rate-limit windows and MFA constants — change tunables there, not inline.
 
 `utils/ssrf.ts` guards outbound fetches of user-supplied URLs (used by `api/v1/backup`); route any new such fetch through it.
 

@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { generalRateLimiter, getClientIP, getRateLimitHeaders } from '@/utils/rateLimit';
 import { SECURITY_CONFIG } from '@/config/security';
+import { buildContentSecurityPolicy, createNonce, CSP_HEADER, NONCE_HEADER } from '@/utils/csp';
 import {
   localeCookieMaxAge,
   localeCookieName,
@@ -43,7 +44,15 @@ export async function proxy(request: NextRequest): Promise<NextResponse> {
   const ip = getClientIP(request);
   const rateLimitResult = generalRateLimiter.isAllowed(`${ip}:${pathname}`);
   
-  const response = NextResponse.next();
+  // Per-request nonce: Next.js reads it from the request's CSP header to stamp its scripts.
+  const nonce = createNonce();
+  const csp = buildContentSecurityPolicy(nonce, process.env.NODE_ENV === 'development');
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.set(NONCE_HEADER, nonce);
+  requestHeaders.set(CSP_HEADER, csp);
+
+  const response = NextResponse.next({ request: { headers: requestHeaders } });
+  response.headers.set(CSP_HEADER, csp);
   const locale = resolveLocale(
     request.cookies.get(localeCookieName)?.value,
     request.headers.get('accept-language'),

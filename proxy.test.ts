@@ -78,6 +78,27 @@ describe('proxy', () => {
     expect(response.cookies.get(localeCookieName)?.value).toBe('es');
   });
 
+  it('sets a nonce-based CSP on the response and forwards the nonce to rendering', async () => {
+    stubFetch();
+    const response = await proxy(makeRequest('/boards'));
+
+    const csp = response.headers.get('Content-Security-Policy') ?? '';
+    const nonce = /'nonce-([^']+)'/.exec(csp)?.[1];
+    expect(nonce).toBeTruthy();
+    expect(csp).toContain("frame-ancestors 'none'");
+    // Request headers overridden by NextResponse.next({ request }) are exposed as x-middleware-request-*.
+    expect(response.headers.get('x-middleware-request-x-nonce')).toBe(nonce);
+    expect(response.headers.get('x-middleware-request-content-security-policy')).toBe(csp);
+  });
+
+  it('uses a different nonce for every request', async () => {
+    stubFetch();
+    const first = (await proxy(makeRequest('/boards'))).headers.get('Content-Security-Policy');
+    const second = (await proxy(makeRequest('/boards'))).headers.get('Content-Security-Policy');
+
+    expect(first).not.toBe(second);
+  });
+
   it.each(['/_next/x.js', '/api/v1/auth/session', '/api/v1/locale', '/static/a', '/favicon.ico', '/logo.png'])(
     'lets %s through without auth checks',
     async (path) => {

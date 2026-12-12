@@ -378,11 +378,10 @@
   },
   "Backup": {
     "title": "Datensicherung",
-    "description": "Speichere oder exportiere alle deine Daten in eine JSON-Datei. Je nach Datenmenge kann das einen Moment dauern. Bitte aktualisiere diese Seite nicht, bis der Dialog zum Speichern der Datei erscheint.",
-    "copied": "Kopiert!",
-    "copyJson": "JSON kopieren",
-    "processing": "Wird verarbeitet...",
-    "download": "Daten herunterladen"
+    "description": "Exportiere alle deine Boards, Notizen und Bilder als ZIP-Datei. Bleib auf dieser Seite, bis der Download startet.",
+    "download": "ZIP herunterladen",
+    "preparing": "Export wird vorbereitet…",
+    "exportError": "Export fehlgeschlagen. Bitte versuche es erneut."
   },
   "DangerZone": {
     "label": "Gefahrenbereich",
