@@ -1,6 +1,6 @@
 import { prismaMock } from '@/prisma/singleton';
 import { revalidatePath } from 'next/cache';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { signupInit, validateAdminUserExists } from './actions';
 import { InitFormState } from './definitions';
 import { User } from '@/prisma/generated/client';
@@ -9,6 +9,13 @@ const mocks = vi.hoisted(() => ({
   redirect: vi.fn(),
   revalidatePath: vi.fn(),
   hashPassword: vi.fn().mockReturnValue('hashedPassword'),
+  isAdminBootstrapConfigured: vi.fn(() => false),
+  bootstrapAdminFromEnv: vi.fn(),
+}));
+
+vi.mock('@/lib/adminBootstrap', () => ({
+  isAdminBootstrapConfigured: mocks.isAdminBootstrapConfigured,
+  bootstrapAdminFromEnv: mocks.bootstrapAdminFromEnv,
 }));
 
 vi.mock('next/cache', () => ({
@@ -47,11 +54,48 @@ describe('validateAdminUserExists', () => {
     const result = await validateAdminUserExists();
 
     expect(result).toBe(false);
+    expect(mocks.bootstrapAdminFromEnv).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['created', true],
+    ['exists', true],
+    ['invalid', false],
+    ['error', false],
+  ] as const)('bootstraps the env admin when none exists (%s -> %s)', async (outcome, expected) => {
+    prismaMock.user.findFirst.mockResolvedValueOnce(null);
+    mocks.isAdminBootstrapConfigured.mockReturnValueOnce(true);
+    mocks.bootstrapAdminFromEnv.mockResolvedValueOnce(outcome);
+
+    expect(await validateAdminUserExists()).toBe(expected);
+    expect(mocks.bootstrapAdminFromEnv).toHaveBeenCalledOnce();
+  });
+
+  it('does not bootstrap when an admin already exists', async () => {
+    prismaMock.user.findFirst.mockResolvedValueOnce(admin);
+    mocks.isAdminBootstrapConfigured.mockReturnValueOnce(true);
+
+    expect(await validateAdminUserExists()).toBe(true);
+    expect(mocks.bootstrapAdminFromEnv).not.toHaveBeenCalled();
   });
 });
 
 describe('signupInit', () => {
   const securePassword = 'SecurePassword123#';
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+  });
+
+  function validForm(setupToken?: string) {
+    const formData = new FormData();
+    formData.append('name', 'Admin');
+    formData.append('email', 'admin@example.com');
+    formData.append('password', securePassword);
+    if (setupToken !== undefined) formData.append('setupToken', setupToken);
+    return formData;
+  }
+
   it('should return errors if form data is invalid', async () => {
     const formData = new FormData();
     formData.append('name', '');
@@ -62,24 +106,40 @@ describe('signupInit', () => {
 
     const result = await signupInit(state, formData);
 
-    expect(result.success).toBe(false);
-    expect(result.errors).toBeDefined();
+    expect(result?.success).toBe(false);
+    expect(result?.errors).toBeDefined();
   });
 
-  it('should return message if user already exists', async () => {
-    const formData = new FormData();
-    formData.append('name', 'Admin');
-    formData.append('email', 'admin@example.com');
-    formData.append('password', securePassword);
+  it('should refuse once any admin exists, whatever the email', async () => {
+    prismaMock.user.findFirst.mockResolvedValueOnce(admin);
 
-    const state = {} as InitFormState;
+    const result = await signupInit({} as InitFormState, validForm());
 
-    prismaMock.user.findUnique.mockResolvedValueOnce(admin);
+    expect(result?.success).toBe(false);
+    expect(result?.message).toBe('Admin user already exists.');
+    expect(prismaMock.user.findFirst).toHaveBeenCalledWith({ where: { role: 'admin' } });
+    expect(prismaMock.user.create).not.toHaveBeenCalled();
+  });
 
-    const result = await signupInit(state, formData);
+  it.each([undefined, '', 'wrong-token'])('rejects a missing or wrong setup token (%s)', async (token) => {
+    vi.stubEnv('SETUP_TOKEN', 'expected-token');
 
-    expect(result.success).toBe(false);
-    expect(result.message).toBe('Admin user already exists.');
+    const result = await signupInit({} as InitFormState, validForm(token));
+
+    expect(result?.success).toBe(false);
+    expect(result?.errors).toEqual({ setupToken: ['The setup token is not valid.'] });
+    expect(prismaMock.user.findFirst).not.toHaveBeenCalled();
+    expect(prismaMock.user.create).not.toHaveBeenCalled();
+  });
+
+  it('creates the admin with the right setup token', async () => {
+    vi.stubEnv('SETUP_TOKEN', 'expected-token');
+    prismaMock.user.findFirst.mockResolvedValueOnce(null);
+
+    const result = await signupInit({} as InitFormState, validForm(' expected-token '));
+
+    expect(result?.success).toBe(true);
+    expect(prismaMock.user.create).toHaveBeenCalledOnce();
   });
 
   it('should create a new admin user if valid data is provided', async () => {
@@ -90,11 +150,11 @@ describe('signupInit', () => {
 
     const state = {} as InitFormState;
 
-    prismaMock.user.findUnique.mockResolvedValueOnce(null);
+    prismaMock.user.findFirst.mockResolvedValueOnce(null);
 
     const result = await signupInit(state, formData);
 
-    expect(result.success).toBe(true);
+    expect(result?.success).toBe(true);
     expect(prismaMock.user.create).toHaveBeenCalledWith({
       data: {
         name: 'Admin',
@@ -115,14 +175,14 @@ describe('signupInit', () => {
 
     const state = {} as InitFormState;
 
-    prismaMock.user.findUnique.mockRejectedValueOnce(
+    prismaMock.user.findFirst.mockRejectedValueOnce(
       new Error('Database error')
     );
 
     const result = await signupInit(state, formData);
 
-    expect(result.success).toBe(false);
-    expect(result.message).toBe(
+    expect(result?.success).toBe(false);
+    expect(result?.message).toBe(
       'An error occurred while creating your admin account.'
     );
   });

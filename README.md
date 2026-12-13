@@ -209,11 +209,21 @@ pm2 startup
 
 Your daylog application should now be running in a production environment.
 
+### One-click Deploy (Coolify, Dokploy)
+
+Ready-made templates for self-hosted PaaS live in [`deploy/`](deploy/README.md): paste the Coolify compose
+file or import the Dokploy template, and daylog, PostgreSQL and Redis are deployed with generated secrets.
+
 ### Initial Setup
 
 Go to `http://localhost:3000/register/init` to create an admin user.
 
 After creating the admin user, you can log in using the credentials you just created.
+
+To skip that page, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (and optionally `ADMIN_NAME`) before the first
+start: the admin account is created on start-up and `/register/init` redirects to the login. They are only read
+while no admin exists, so changing the password later in the app is safe. On a server reachable from the
+internet, set `SETUP_TOKEN` too: `/register/init` then asks for it, so nobody else can claim the instance first.
 
 Check the `.env` file to see the available environment variables.
 

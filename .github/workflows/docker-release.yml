@@ -79,13 +79,44 @@ jobs:
         with:
           images: ${{ secrets.DOCKER_USERNAME }}/daylog
 
+      # amd64 + arm64 image: Coolify/Dokploy hosts are often ARM (Hetzner CAX, Ampere, Raspberry Pi).
+      - name: Set up QEMU
+        run: docker run --privileged --rm tonistiigi/binfmt:qemu-v10.2.3-68@sha256:400a4873b838d1b89194d982c45e5fb3cda4593fbfd7e08a02e76b03b21166f0 --install arm64
+
+      - name: Set up Docker Buildx
+        run: docker buildx create --name daylog-builder --driver docker-container --use --bootstrap
+
       - name: Build and push Docker image
         uses: docker/build-push-action@263435318d21b8e681c14492fe198d362a7d2c83
         with:
           context: .
+          platforms: linux/amd64,linux/arm64
           push: true
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
+
+      # Only once the image is published, so the templates never point at a missing tag.
+      - name: Point deploy templates at the released image
+        run: |
+          RELEASE_TAG="${{ github.event.release.tag_name }}"
+          RELEASE_VERSION="${RELEASE_TAG#v}"
+
+          sed -i -E "s|(image: \"?davidartifacts/daylog:)[^\" ]+|\1$RELEASE_TAG|" \
+            deploy/coolify/docker-compose.yml deploy/dokploy/daylog/docker-compose.yml
+          sed -i -E "s|(\"version\": \")[^\"]+|\1$RELEASE_VERSION|" deploy/dokploy/daylog/meta.json
+
+          if git diff --quiet deploy; then
+            echo "Deploy templates already on $RELEASE_TAG."
+            exit 0
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add deploy
+          git commit -m "chore(release): point deploy templates to $RELEASE_TAG"
+          # The multi-platform build takes a while: main may have moved since checkout.
+          git pull --rebase origin main
+          git push origin HEAD:main
           
       - name: Update TAG_NAME in .env.example
         run: |

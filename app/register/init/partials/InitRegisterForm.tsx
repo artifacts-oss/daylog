@@ -16,11 +16,16 @@ import {
   CheckCircleIcon,
 } from '@heroicons/react/24/outline';
 
+type InitRegisterFormProps = {
+  /** Shows the setup token field (SETUP_TOKEN is set on the server). */
+  requireSetupToken?: boolean;
+};
+
 /**
  * Renders initial administrator signup with validation feedback and a login link
  * on success.
  */
-export default function InitRegisterForm() {
+export default function InitRegisterForm({ requireSetupToken = false }: InitRegisterFormProps) {
   const t = useTranslations('InitRegisterPage');
   const [state, action, pending] = useActionState(signupInit, undefined);
   const passwordErrors = state?.errors?.password;
@@ -107,6 +112,20 @@ export default function InitRegisterForm() {
                   </div>
                 )}
               </div>
+              {requireSetupToken && (
+                <div>
+                  <FormField
+                    label={t('setupTokenLabel')}
+                    name="setupToken"
+                    type="password"
+                    placeholder={t('setupTokenPlaceholder')}
+                    errors={state?.errors?.setupToken}
+                    required
+                    className="font-mono"
+                  />
+                  <p className="-mt-3 pb-3 text-[12px] text-muted-foreground">{t('setupTokenHelp')}</p>
+                </div>
+              )}
               <p className="text-sm text-muted-foreground">
                 {t('termsPrefix')}{' '}
                 <Link

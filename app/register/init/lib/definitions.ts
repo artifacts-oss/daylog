@@ -13,6 +13,7 @@ type InitRegisterMessages = {
   passwordNumber: string;
   passwordSpecial: string;
   adminExists: string;
+  invalidSetupToken: string;
   unexpectedError: string;
 };
 
@@ -51,6 +52,7 @@ export type InitFormState =
         name?: string[];
         email?: string[];
         password?: string[];
+        setupToken?: string[];
       };
       message?: string;
       success?: boolean;

@@ -16,6 +16,31 @@ describe('access control on exported server actions', () => {
     expect(await db.user.count({ where: { role: 'admin' } })).toBe(before);
   });
 
+  // A fresh deployment is public before its owner creates the first admin: with SETUP_TOKEN set,
+  // signupInit must not let anyone without the token claim the instance.
+  describe('signupInit on an instance without admin', () => {
+    it.each([
+      ['no token', undefined],
+      ['a wrong token', 'guessed-token'],
+    ])('rejects %s', async (_label, setupToken) => {
+      const admins = await db.user.findMany({ where: { role: 'admin' }, select: { id: true } });
+      await db.user.updateMany({ where: { role: 'admin' }, data: { role: 'user' } });
+      try {
+        const res = await new Client().action<{ success: boolean; errors?: { setupToken?: string[] } }>(
+          ACTIONS.signupInit,
+          [undefined, formData({ name: 'Squatter', email: 'squatter@security-e2e.test', password: 'Squ4tter!Passw0rd', ...(setupToken ? { setupToken } : {}) })],
+          { path: '/register/init' },
+        );
+        expect(res.value.success).toBe(false);
+        expect(res.value.errors?.setupToken).toBeDefined();
+        expect(await db.user.count({ where: { role: 'admin' } })).toBe(0);
+      } finally {
+        await db.user.deleteMany({ where: { email: 'squatter@security-e2e.test' } });
+        await db.user.updateMany({ where: { id: { in: admins.map((a) => a.id) } }, data: { role: 'admin' } });
+      }
+    });
+  });
+
   // Any signed-in user could call getEntityPublicShare with another user's note id and
   // obtain its public link token.
   describe('getEntityPublicShare', () => {

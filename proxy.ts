@@ -140,9 +140,10 @@ if (origin.host !== hostHeader && !SECURITY_CONFIG.CORS.ALLOWED_ORIGINS.includes
     }
   }
 
-  // Allow static files, Next.js internals and the auth API through
+  // Allow static files, Next.js internals, the auth API and the health probe through
   if (
     pathname.startsWith('/api/v1/auth') ||
+    pathname === '/api/v1/health' ||
     pathname.startsWith('/api/v1/locale') ||
     pathname.startsWith('/_next') ||
     pathname.startsWith('/static') ||

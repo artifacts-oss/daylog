@@ -27,7 +27,7 @@ npx prisma migrate deploy # Apply migrations in production (run by entrypoint.sh
 npx prisma generate       # Regenerate client after schema changes (required before tests/CI)
 ```
 
-Runtime: Node 22 (Dockerfile + CI). Env vars: see `.env.example` (`DATABASE_URL`, `REDIS_URL`, `INTERNAL_APP_URL`, `STORAGE_PATH`/`S3_*`, `UNSPLASH_ACCESS_KEY`, `SMTP_*`, `ENCRYPTION_MASTER_KEY`).
+Runtime: Node 22 (Dockerfile + CI). Env vars: see `.env.example` (`DATABASE_URL`, `REDIS_URL`, `INTERNAL_APP_URL`, `STORAGE_PATH`/`S3_*`, `UNSPLASH_ACCESS_KEY`, `SMTP_*`, `ENCRYPTION_MASTER_KEY`, `ADMIN_EMAIL`/`ADMIN_PASSWORD`/`ADMIN_NAME`, `SETUP_TOKEN`).
 
 ## Architecture
 
@@ -38,9 +38,9 @@ Mutations use a mix of **Server Actions** (`'use server'` files in route-local `
 ### Route Structure
 
 - `app/(authenticated)/` — session-protected group: dashboard (`page.tsx`), `boards`, `favorites`, `recent`, `community`, `shared`, `profile`, `admin`. Each route colocates `components/` (UI) and `lib/` (server actions, types, schemas).
-- `app/login/`, `app/register/` — unauthenticated; `/register/init` creates the first admin.
+- `app/login/`, `app/register/` — unauthenticated; `/register/init` creates the first admin (requires `SETUP_TOKEN` when set; skipped when `lib/adminBootstrap.ts` creates the admin from `ADMIN_EMAIL`/`ADMIN_PASSWORD`, run from `instrumentation.ts` at start-up).
 - `app/share/[token]/` — public share view.
-- `app/api/v1/`: `auth/[slug]`, `backup`, `images` (+`unsplash`), `locale`, `notes/[noteId]/{stream,sync}`, `share/[token]/image/[...path]`, `storage`, `users/[userId]/avatar`.
+- `app/api/v1/`: `auth/[slug]`, `backup`, `health` (public DB probe for container healthchecks), `images` (+`unsplash`), `locale`, `notes/[noteId]/{stream,sync}`, `share/[token]/image/[...path]`, `storage`, `users/[userId]/avatar`.
 
 ### Proxy (`proxy.ts`)
 
@@ -80,6 +80,10 @@ Opt-in AES-256-GCM encryption of board/note content (`utils/encryption.ts`, requ
 ### Internationalization
 
 next-intl; messages in `messages/{en,es,fr,de}.json`, setup in `i18n/`. All user-facing strings go through it; add keys to every locale file.
+
+### Deployment
+
+`Dockerfile` (standalone output; `entrypoint.sh` runs `prisma migrate deploy`), `docker-compose.yml`, and PaaS templates in `deploy/` (Coolify compose, Dokploy blueprint). `docker-release.yml` publishes the amd64+arm64 image on release and bumps the image tag in `deploy/`. Template env changes must stay in sync with `.env.example`. Session/CSRF/share cookies are `Secure` in production unless `NEXT_PUBLIC_APP_URL` is `http://` (`secureCookiesEnabled` in `config/security.ts`).
 
 ### Design System
 

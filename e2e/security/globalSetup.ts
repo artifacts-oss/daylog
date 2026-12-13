@@ -10,6 +10,7 @@ import {
   PORT,
   ROOT,
   SERVER_LOG,
+  SETUP_TOKEN,
   STORAGE_PATH,
   WORK_DIR,
   assertDisposableDatabase,
@@ -35,6 +36,10 @@ function serverEnv(): NodeJS.ProcessEnv {
     REDIS_URL: process.env.REDIS_URL ?? 'redis://localhost:6379',
     // /api/v1/storage checks the bucket is configured before validating the key.
     S3_BUCKET: 'security-e2e-unused',
+    SETUP_TOKEN,
+    // The admin is created through signupInit below, never from the environment.
+    ADMIN_EMAIL: '',
+    ADMIN_PASSWORD: '',
     NEXT_TELEMETRY_DISABLED: '1',
   };
 }
@@ -97,7 +102,7 @@ async function seedUsers(): Promise<void> {
   await anonymous.get('/register/init');
   const init = await anonymous.action<{ success: boolean }>(
     ACTIONS.signupInit,
-    [undefined, formData({ name: ADMIN.name, email: ADMIN.email, password: ADMIN.password })],
+    [undefined, formData({ name: ADMIN.name, email: ADMIN.email, password: ADMIN.password, setupToken: SETUP_TOKEN })],
     { path: '/register/init' },
   );
   if (!init.value?.success) throw new Error(`Admin creation failed: ${JSON.stringify(init.value)}`);
