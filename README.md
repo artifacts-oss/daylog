@@ -1,5 +1,7 @@
 # daylog
 
+**English** | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md)
+
 ![daylog_portrait](resources/readme_logo.png)
 
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=artifacts-oss_daylog&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=artifacts-oss_daylog)

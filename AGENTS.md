@@ -79,7 +79,7 @@ Opt-in AES-256-GCM encryption of board/note content (`utils/encryption.ts`, requ
 
 ### Internationalization
 
-next-intl; messages in `messages/{en,es,fr,de}.json`, setup in `i18n/`. All user-facing strings go through it; add keys to every locale file.
+next-intl; messages in `messages/{en,es,fr,de}.json`, setup in `i18n/`. All user-facing strings go through it; add keys to every locale file. The README is translated too (`README.{es,fr,de}.md`, linked from `README.md`): apply README changes to every translation.
 
 ### Deployment
 
