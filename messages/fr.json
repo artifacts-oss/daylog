@@ -906,11 +906,9 @@
       "label": "Principale",
       "signIn": "Se connecter",
       "getStarted": "Commencer",
-      "openApp": "Ouvrir daylog",
       "github": "daylog sur GitHub"
     },
     "hero": {
-      "eyebrow": "Open source · Auto-hébergé",
       "title": "Vos notes et tableaux,",
       "description": "daylog est un espace de travail markdown multi-utilisateur que vous hébergez vous-même : organisez vos notes en tableaux, éditez à plusieurs en temps réel et gardez le contrôle de chaque mot.",
       "installCta": "L'installer",

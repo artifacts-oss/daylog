@@ -906,11 +906,9 @@
       "label": "Principal",
       "signIn": "Iniciar sesión",
       "getStarted": "Comenzar",
-      "openApp": "Abrir daylog",
       "github": "daylog en GitHub"
     },
     "hero": {
-      "eyebrow": "Código abierto · Autoalojado",
       "title": "Tus notas y tableros,",
       "description": "daylog es un espacio de trabajo markdown multiusuario que alojas tú mismo: organiza notas en tableros, edita en equipo en tiempo real y mantén cada palabra bajo tu control.",
       "installCta": "Instálalo",

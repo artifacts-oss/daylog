@@ -86,10 +86,10 @@ describe('LandingPage', () => {
     expect(hrefsOf(t.nav.signIn).every((href) => href === '/login')).toBe(true);
   });
 
-  it('points signed-in users to the app', () => {
+  it('hides the sign-in and registration links from signed-in users', () => {
     renderLanding({ isLoggedIn: true });
 
-    expect(hrefsOf(t.nav.openApp).every((href) => href === '/')).toBe(true);
+    expect(screen.queryByRole('link', { name: t.nav.getStarted })).not.toBeInTheDocument();
     expect(screen.queryByRole('link', { name: t.nav.signIn })).not.toBeInTheDocument();
   });
 

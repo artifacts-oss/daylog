@@ -906,11 +906,9 @@
       "label": "Haupt",
       "signIn": "Anmelden",
       "getStarted": "Loslegen",
-      "openApp": "daylog öffnen",
       "github": "daylog auf GitHub"
     },
     "hero": {
-      "eyebrow": "Open Source · Selbst gehostet",
       "title": "Deine Notizen und Boards,",
       "description": "daylog ist ein Markdown-Arbeitsbereich für mehrere Benutzer, den du selbst betreibst: Organisiere Notizen in Boards, bearbeite sie gemeinsam in Echtzeit und behalte jedes Wort unter deiner Kontrolle.",
       "installCta": "Installieren",
