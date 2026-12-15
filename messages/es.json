@@ -728,6 +728,9 @@
     "emailPlaceholder": "Ingresa el correo",
     "passwordLabel": "Contraseña",
     "passwordPlaceholder": "Contraseña",
+    "setupTokenLabel": "Token de configuración",
+    "setupTokenPlaceholder": "Pega el token de configuración",
+    "setupTokenHelp": "Lo encuentras en la variable de entorno SETUP_TOKEN de tu despliegue.",
     "termsPrefix": "Al registrar tu primer usuario administrador aceptas los",
     "termsLink": "términos y políticas",
     "termsSuffix": ".",
@@ -741,6 +744,7 @@
       "passwordNumber": "Debe contener al menos un número.",
       "passwordSpecial": "Debe contener al menos un carácter especial.",
       "adminExists": "El usuario administrador ya existe.",
+      "invalidSetupToken": "El token de configuración no es válido.",
       "unexpectedError": "Ocurrió un error al crear tu cuenta de administrador."
     }
   },

@@ -728,6 +728,9 @@
     "emailPlaceholder": "Enter email",
     "passwordLabel": "Password",
     "passwordPlaceholder": "Password",
+    "setupTokenLabel": "Setup token",
+    "setupTokenPlaceholder": "Paste the setup token",
+    "setupTokenHelp": "Find it in the SETUP_TOKEN environment variable of your deployment.",
     "termsPrefix": "By registering your first Admin user you are accepting the",
     "termsLink": "terms and policy",
     "termsSuffix": ".",
@@ -741,6 +744,7 @@
       "passwordNumber": "Contain at least one number.",
       "passwordSpecial": "Contain at least one special character.",
       "adminExists": "Admin user already exists.",
+      "invalidSetupToken": "The setup token is not valid.",
       "unexpectedError": "An error occurred while creating your admin account."
     }
   },

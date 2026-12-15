@@ -10,6 +10,8 @@ import {
   InitFormState,
 } from './definitions';
 import { cookies } from 'next/headers';
+import { bootstrapAdminFromEnv, isAdminBootstrapConfigured, withFirstAdminLock } from '@/lib/adminBootstrap';
+import { isValidSetupToken } from './setupToken';
 
 async function getCurrentLocale() {
   try {
@@ -26,12 +28,22 @@ async function getCurrentLocale() {
   return defaultLocale;
 }
 
-export async function validateAdminUserExists() : Promise<boolean> {
+async function adminExists(): Promise<boolean> {
   const admin = await prisma.user.findFirst({ where: { role: 'admin' } });
   return admin !== null;
 }
 
-export async function signupInit(state: InitFormState, formData: FormData) {
+export async function validateAdminUserExists(): Promise<boolean> {
+  if (await adminExists()) return true;
+  // ADMIN_EMAIL / ADMIN_PASSWORD set: create that admin instead of sending anyone to /register/init.
+  if (isAdminBootstrapConfigured()) {
+    const result = await bootstrapAdminFromEnv();
+    return result === 'created' || result === 'exists';
+  }
+  return false;
+}
+
+export async function signupInit(state: InitFormState, formData: FormData): Promise<InitFormState> {
   const locale = await getCurrentLocale();
   const messages = getInitRegisterMessages(locale);
   const data = {
@@ -50,15 +62,17 @@ export async function signupInit(state: InitFormState, formData: FormData) {
     };
   }
 
+  if (!isValidSetupToken(formData.get('setupToken'))) {
+    return {
+      errors: { setupToken: [messages.invalidSetupToken] },
+      data: data,
+      success: false,
+    };
+  }
+
   try {
-    // Check if the admin user already exists
-    const user = await prisma.user.findUnique({
-      where: {
-        email: result.data.email,
-        AND: { role: 'admin' },
-      },
-    });
-    if (user) {
+    // The first admin can only be created once: any existing admin closes this action.
+    if (await adminExists()) {
       return {
         message: messages.adminExists,
         success: false,
@@ -66,16 +80,27 @@ export async function signupInit(state: InitFormState, formData: FormData) {
     }
 
     const hashedPassword = await hashPassword(result.data.password);
-    
-    await prisma.user.create({
-      data: {
-        name: result.data.name,
-        email: result.data.email,
-        password: hashedPassword,
-        terms: 'accept',
-        role: 'admin',
-      },
+
+    // Re-check under the lock: two concurrent submissions must not both create an admin.
+    const created = await withFirstAdminLock(async (tx) => {
+      if (await tx.user.findFirst({ where: { role: 'admin' } })) return false;
+      await tx.user.create({
+        data: {
+          name: result.data.name,
+          email: result.data.email,
+          password: hashedPassword,
+          terms: 'accept',
+          role: 'admin',
+        },
+      });
+      return true;
     });
+    if (!created) {
+      return {
+        message: messages.adminExists,
+        success: false,
+      };
+    }
 
     revalidatePath('/login', 'layout');
 

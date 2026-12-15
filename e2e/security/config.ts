@@ -23,6 +23,9 @@ export const STORAGE_PATH = path.join(WORK_DIR, 'storage');
 export const OUTSIDE_DIR = path.join(WORK_DIR, 'outside');
 export const SERVER_LOG = process.env.SECURITY_E2E_LOG ?? path.join(WORK_DIR, 'server.log');
 
+// The server runs with SETUP_TOKEN set, as the Coolify/Dokploy templates deploy it.
+export const SETUP_TOKEN = 'security-e2e-setup-token';
+
 export interface TestUser {
   name: string;
   email: string;

@@ -15,8 +15,9 @@ code and pass once it was fixed.
 | `share-path.test.ts` | Sibling-directory traversal (`<storage>-evil/`) in the public share image route |
 | `backup.test.ts` | Backup export reading files outside `STORAGE_PATH` |
 | `cors.test.ts` | Foreign-origin writes reaching route handlers despite the proxy's 403 (`x-middleware-next` leaked) |
+| `password-trim.test.ts` | Padded passwords passing the policy and being stored trimmed (`'A1      '` on sign-up, whitespace-only on profile change and reset) |
 | `csp.test.ts` | Pages without a nonce-based Content-Security-Policy (inline script injection, framing) |
-| `access-control.test.ts` | Anonymous `signupInit` creating admins; `getEntityPublicShare` leaking other users' link tokens |
+| `access-control.test.ts` | Anonymous `signupInit` creating admins, also on an instance without admin when `SETUP_TOKEN` is set; `getEntityPublicShare` leaking other users' link tokens |
 
 ## Running locally
 
@@ -35,8 +36,8 @@ What the run does (`globalSetup.ts`):
 2. Uses a temporary `STORAGE_PATH` (`$TMPDIR/daylog-security-e2e/storage`), removed at the end.
 3. Starts `next dev` on port 3100 with its own build dir (`.next-security-e2e`), so it can run next
    to your own `npm run dev`.
-4. Creates two accounts through the real server actions: an admin (the victim) and a regular user
-   (the attacker). The admin briefly enables registration to create the attacker.
+4. Creates two accounts through the real server actions: an admin (the victim, with the server's
+   `SETUP_TOKEN`) and a regular user (the attacker). The admin briefly enables registration to create the attacker.
 
 Environment variables:
 

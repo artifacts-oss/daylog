@@ -1,11 +1,10 @@
 import { z } from 'zod';
 
+// trim() first in every chain: checks run in order, so a trailing trim would accept
+// whitespace-only values and store them as ''.
 export const ProfileFormSchema = z.object({
-  name: z
-    .string()
-    .min(2, { message: 'Name must be at least 2 characters long.' })
-    .trim(),
-  email: z.string().email({ message: 'Please enter a valid email.' }).trim(),
+  name: z.string().trim().min(2, { message: 'Name must be at least 2 characters long.' }),
+  email: z.string().trim().email({ message: 'Please enter a valid email.' }),
   profileImage: z.string().refine(
     (value) => !value || Math.floor((value.slice(value.indexOf(',') + 1).length * 3) / 4) <= 1_000_000,
     { message: 'Profile image is too large.' },
@@ -16,24 +15,15 @@ export const ProfileFormSchema = z.object({
 });
 
 export const PasswordFormSchema = z.object({
-  current: z
-    .string()
-    .min(1, { message: 'Current password is required.' })
-    .trim(),
-  password: z.string().min(1, { message: 'New password is required.' }).trim(),
-  confirm: z
-    .string()
-    .min(1, { message: 'Password confirmation is required.' })
-    .trim(),
+  current: z.string().trim().min(1, { message: 'Current password is required.' }),
+  password: z.string().trim().min(1, { message: 'New password is required.' }),
+  confirm: z.string().trim().min(1, { message: 'Password confirmation is required.' }),
 });
 
 export const AdminPasswordFormSchema = z.object({
   current: z.string().nullable(),
-  password: z.string().min(1, { message: 'New password is required.' }).trim(),
-  confirm: z
-    .string()
-    .min(1, { message: 'Password confirmation is required.' })
-    .trim(),
+  password: z.string().trim().min(1, { message: 'New password is required.' }),
+  confirm: z.string().trim().min(1, { message: 'Password confirmation is required.' }),
 });
 
 export const UpdateMFAFormSchema = z.object({
@@ -52,7 +42,7 @@ export const BackupFormSchema = z.object({ userId: z.number() });
 
 export const DeleteAccountFormSchema = z.object({
   userId: z.number(),
-  password: z.string().min(1, { message: 'Your password is required.' }).trim(),
+  password: z.string().trim().min(1, { message: 'Your password is required.' }),
 });
 
 export type PasswordFormState =
@@ -118,11 +108,11 @@ export type MFAValidationFormState =
   | undefined;
 
 export const EncryptionFormSchema = z.object({
-  password: z.string().min(1, { message: 'Password is required.' }).trim(),
+  password: z.string().trim().min(1, { message: 'Password is required.' }),
 });
 
 export const RecoverEncryptionFormSchema = z.object({
-  oldPassword: z.string().min(1, { message: 'Old password is required.' }).trim(),
+  oldPassword: z.string().trim().min(1, { message: 'Old password is required.' }),
 });
 
 export type EncryptionFormState =

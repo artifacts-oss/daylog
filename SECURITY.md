@@ -7,8 +7,8 @@ Security fixes are released for the latest minor version only. Upgrade to the
 
 | Version | Supported |
 | ------- | --------- |
-| 1.4.x   | ✅        |
-| < 1.4   | ❌        |
+| 1.5.x   | ✅        |
+| < 1.5   | ❌        |
 
 ## Reporting a vulnerability
 

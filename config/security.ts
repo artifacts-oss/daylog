@@ -1,3 +1,10 @@
+// Browsers drop Secure cookies set over plain HTTP, which would make sign-in impossible. They stay
+// Secure in production unless the public URL is declared as http:// (e.g. the sslip.io/traefik.me
+// domains Coolify and Dokploy generate before HTTPS is set up).
+export function secureCookiesEnabled(): boolean {
+  return process.env.NODE_ENV === 'production' && !process.env.NEXT_PUBLIC_APP_URL?.trim().startsWith('http://');
+}
+
 // Security Configuration
 export const SECURITY_CONFIG = {
   // Password requirements
@@ -14,7 +21,7 @@ export const SECURITY_CONFIG = {
   SESSION: {
     EXPIRY_DAYS: 7,
     RENEWAL_THRESHOLD_DAYS: 6.5,
-    COOKIE_SECURE: process.env.NODE_ENV === 'production',
+    COOKIE_SECURE: secureCookiesEnabled(),
     COOKIE_HTTP_ONLY: true,
     COOKIE_SAME_SITE: 'lax' as const, // seted in lax to better experience in PWA daylog mode
   },

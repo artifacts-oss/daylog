@@ -101,7 +101,7 @@ describe('proxy', () => {
     expect(first).not.toBe(second);
   });
 
-  it.each(['/_next/x.js', '/api/v1/auth/session', '/api/v1/locale', '/static/a', '/favicon.ico', '/logo.png'])(
+  it.each(['/_next/x.js', '/api/v1/auth/session', '/api/v1/locale', '/api/v1/health', '/static/a', '/favicon.ico', '/logo.png'])(
     'lets %s through without auth checks',
     async (path) => {
       const fetchMock = stubFetch();
@@ -208,6 +208,11 @@ describe('proxy', () => {
       const response = await proxy(makeRequest('/register/init'));
 
       expect(location(response)).toBe('/login');
+    });
+
+    it('does not send the health probe to /register/init before an admin exists', async () => {
+      stubFetch({ admin: { initialized: false } });
+      expect((await proxy(makeRequest('/api/v1/health'))).status).toBe(200);
     });
 
     it('lets /register/init through while no admin exists', async () => {
