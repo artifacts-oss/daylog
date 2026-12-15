@@ -60,10 +60,14 @@ describe('LandingPage', () => {
     expect(screen.getByText('Footer')).toBeInTheDocument();
   });
 
-  it('links the hero to the install steps and the repository', () => {
+  it('links the hero and closing call to action to the install steps and the repository', () => {
     renderLanding();
 
-    expect(screen.getByRole('link', { name: t.hero.installCta })).toHaveAttribute('href', '#self-host');
+    // Hero and closing call to action.
+    screen.getAllByRole('link', { name: t.hero.installCta }).forEach((link) => {
+      expect(link).toHaveAttribute('href', '#self-host');
+    });
+    expect(screen.getAllByRole('link', { name: t.hero.installCta })).toHaveLength(2);
     expect(screen.getByRole('link', { name: t.hero.githubCta })).toHaveAttribute('href', REPOSITORY_URL);
     expect(document.getElementById('self-host')).toBeInTheDocument();
   });

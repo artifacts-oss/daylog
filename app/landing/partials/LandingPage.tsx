@@ -14,6 +14,7 @@ import {
 } from 'framer-motion';
 import {
   ArrowRight,
+  ArrowUp,
   Check,
   GithubIcon,
   HardDrive,
@@ -22,6 +23,7 @@ import {
   Lock,
   Search,
   Share2,
+  Terminal,
   type LucideIcon,
 } from 'lucide-react';
 import { useTranslations } from 'next-intl';
@@ -371,10 +373,11 @@ export default function LandingPage({
                   </p>
                   <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
                     <Button size="lg" className="group w-full font-bold sm:w-auto" asChild>
-                      <Link href={primaryCta.href}>
-                        {primaryCta.label}
-                        <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                      </Link>
+                      <a href="#self-host">
+                        <Terminal className="mr-2 h-4 w-4" aria-hidden="true" />
+                        {t('hero.installCta')}
+                        <ArrowUp className="ml-2 h-4 w-4 transition-transform group-hover:-translate-y-0.5" aria-hidden="true" />
+                      </a>
                     </Button>
                     <Button size="lg" variant="ghost" className="w-full font-bold text-muted-foreground sm:w-auto" asChild>
                       <a href={REPOSITORY_URL} target="_blank" rel="noopener">
