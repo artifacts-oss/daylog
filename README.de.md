@@ -148,11 +148,13 @@ docker run -d \
  -e DATABASE_URL='postgresql://postgres:<postgres-password>@daylog-db:5432/daylog?schema=public' \
  -e REDIS_URL='redis://:<redis-password>@daylog-redis:6379' \
  -e NEXT_PUBLIC_APP_URL=https://notes.example.com \
- -e ENCRYPTION_MASTER_KEY=<output of: openssl rand -hex 32> \
+ -e ENCRYPTION_MASTER_KEY='<encryption-key>' \
  -e ENVIRONMENT=production \
  -e STORAGE_PATH=/app/storage \
  davidartifacts/daylog:latest
 ```
+
+Ersetze `<encryption-key>` durch die Ausgabe von `openssl rand -hex 32`, einmal erzeugt und aufbewahrt: Der Wert muss bei jedem Neustart und Upgrade gleich bleiben.
 
 ### Produktionsinstallation (npm)
 
@@ -172,7 +174,7 @@ npm install
 ```
 
 3. **Richte die Umgebungsvariablen ein:**
-   Kopiere `.env.example` und setze deine eigenen Variablen. **Wichtig:** Standardmäßig verwendet daylog PostgreSQL, du kannst den Connection-String aber auf jede andere von Prisma ORM unterstützte Datenbank ändern. Folge dazu deren [Anleitung](https://www.prisma.io/docs/orm/reference/connection-urls). daylog benötigt außerdem eine **Redis**-Instanz für die Echtzeit-Zusammenarbeit: Setze `REDIS_URL` (z. B. `redis://localhost:6379`).
+   Kopiere `.env.example` und setze deine eigenen Variablen. **Wichtig:** daylog verwendet PostgreSQL: Das Prisma-Schema und die Migrationen sind dafür geschrieben, setze `DATABASE_URL` also auf einen PostgreSQL-[Connection-String](https://www.prisma.io/docs/orm/reference/connection-urls). daylog benötigt außerdem eine **Redis**-Instanz für die Echtzeit-Zusammenarbeit: Setze `REDIS_URL` (z. B. `redis://localhost:6379`).
 
 4. **Initialisiere die Prisma-Datenbank:**
 

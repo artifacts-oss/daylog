@@ -18,7 +18,8 @@ services:
       - DATABASE_URL=postgresql://${SERVICE_USER_POSTGRES}:${SERVICE_PASSWORD_POSTGRES}@postgres:5432/${POSTGRES_DB:-daylog}?schema=public
       - REDIS_URL=redis://:${SERVICE_PASSWORD_REDIS}@redis:6379
       - STORAGE_PATH=/app/storage
-      # Generated once and kept by Coolify: back it up, changing it signs out users with encryption on.
+      # Generated once and kept by Coolify. Back it up: if it changes, users with encryption on
+      # cannot read their content until they sign out and in again.
       - ENCRYPTION_MASTER_KEY=${SERVICE_HEX_64_ENCRYPTION}
       # First admin. Either set ADMIN_EMAIL + ADMIN_PASSWORD (the account is created on start and
       # /register/init is skipped), or leave them empty and enter SETUP_TOKEN on /register/init.

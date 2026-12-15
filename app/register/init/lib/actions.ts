@@ -10,7 +10,7 @@ import {
   InitFormState,
 } from './definitions';
 import { cookies } from 'next/headers';
-import { bootstrapAdminFromEnv, isAdminBootstrapConfigured } from '@/lib/adminBootstrap';
+import { bootstrapAdminFromEnv, isAdminBootstrapConfigured, withFirstAdminLock } from '@/lib/adminBootstrap';
 import { isValidSetupToken } from './setupToken';
 
 async function getCurrentLocale() {
@@ -80,16 +80,27 @@ export async function signupInit(state: InitFormState, formData: FormData): Prom
     }
 
     const hashedPassword = await hashPassword(result.data.password);
-    
-    await prisma.user.create({
-      data: {
-        name: result.data.name,
-        email: result.data.email,
-        password: hashedPassword,
-        terms: 'accept',
-        role: 'admin',
-      },
+
+    // Re-check under the lock: two concurrent submissions must not both create an admin.
+    const created = await withFirstAdminLock(async (tx) => {
+      if (await tx.user.findFirst({ where: { role: 'admin' } })) return false;
+      await tx.user.create({
+        data: {
+          name: result.data.name,
+          email: result.data.email,
+          password: hashedPassword,
+          terms: 'accept',
+          role: 'admin',
+        },
+      });
+      return true;
     });
+    if (!created) {
+      return {
+        message: messages.adminExists,
+        success: false,
+      };
+    }
 
     revalidatePath('/login', 'layout');
 

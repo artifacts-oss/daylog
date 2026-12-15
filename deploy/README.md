@@ -19,7 +19,7 @@ Choose one before the first deploy:
 
 - **From the environment (no setup page):** set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (optionally `ADMIN_NAME`).
   The account is created when the app starts, `/register/init` redirects to the login, and you sign in with
-  those credentials. The password needs 8+ characters with a letter, a number and a special character; if it
+  those credentials. The password needs 8+ characters (surrounding spaces are ignored) with an ASCII letter (a-z, A-Z), a number and a special character; if it
   does not meet that, the app log says which variable was rejected and the setup page is shown instead.
   The variables are only read while no admin exists, so you can change the password in the app afterwards
   (or clear the variables).
@@ -72,5 +72,5 @@ To submit the template to the catalog, copy `dokploy/daylog/` to `blueprints/day
 ## Backups
 
 Back up the `daylog-postgres` and `daylog-storage` volumes, and keep a copy of `ENCRYPTION_MASTER_KEY`:
-changing it signs out users who enabled encryption. With S3 configured, uploads go to the bucket instead of
+if it changes, users who enabled encryption cannot read their content until they sign out and in again. With S3 configured, uploads go to the bucket instead of
 `daylog-storage`.

@@ -1,9 +1,9 @@
 import { prismaMock } from '@/prisma/singleton';
 import { revalidatePath } from 'next/cache';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signupInit, validateAdminUserExists } from './actions';
 import { InitFormState } from './definitions';
-import { User } from '@/prisma/generated/client';
+import { Prisma, User } from '@/prisma/generated/client';
 
 const mocks = vi.hoisted(() => ({
   redirect: vi.fn(),
@@ -13,9 +13,13 @@ const mocks = vi.hoisted(() => ({
   bootstrapAdminFromEnv: vi.fn(),
 }));
 
+type TransactionCallback = (tx: Prisma.TransactionClient) => Promise<unknown>;
+
 vi.mock('@/lib/adminBootstrap', () => ({
   isAdminBootstrapConfigured: mocks.isAdminBootstrapConfigured,
   bootstrapAdminFromEnv: mocks.bootstrapAdminFromEnv,
+  // The real lock wraps a transaction; here the callback runs against the prisma mock.
+  withFirstAdminLock: (fn: TransactionCallback) => fn(prismaMock),
 }));
 
 vi.mock('next/cache', () => ({
@@ -83,6 +87,11 @@ describe('validateAdminUserExists', () => {
 describe('signupInit', () => {
   const securePassword = 'SecurePassword123#';
 
+  beforeEach(() => {
+    // Independent of a SETUP_TOKEN inherited from the environment; token tests override it.
+    vi.stubEnv('SETUP_TOKEN', '');
+  });
+
   afterEach(() => {
     vi.unstubAllEnvs();
   });
@@ -118,6 +127,27 @@ describe('signupInit', () => {
     expect(result?.success).toBe(false);
     expect(result?.message).toBe('Admin user already exists.');
     expect(prismaMock.user.findFirst).toHaveBeenCalledWith({ where: { role: 'admin' } });
+    expect(prismaMock.user.create).not.toHaveBeenCalled();
+  });
+
+  it('refuses when another submission creates the admin first (re-check under the lock)', async () => {
+    prismaMock.user.findFirst.mockResolvedValueOnce(null).mockResolvedValueOnce(admin);
+
+    const result = await signupInit({} as InitFormState, validForm());
+
+    expect(result?.success).toBe(false);
+    expect(result?.message).toBe('Admin user already exists.');
+    expect(prismaMock.user.create).not.toHaveBeenCalled();
+  });
+
+  it('rejects a password that only meets the policy with surrounding whitespace', async () => {
+    const formData = validForm();
+    formData.set('password', 'A1      ');
+
+    const result = await signupInit({} as InitFormState, formData);
+
+    expect(result?.success).toBe(false);
+    expect(result?.errors?.password).toBeDefined();
     expect(prismaMock.user.create).not.toHaveBeenCalled();
   });
 

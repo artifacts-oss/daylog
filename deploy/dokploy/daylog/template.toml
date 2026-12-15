@@ -14,7 +14,7 @@ env = [
   "POSTGRES_DB=daylog",
   "POSTGRES_PASSWORD=${postgres_password}",
   "REDIS_PASSWORD=${redis_password}",
-  # Back it up: changing it signs out users with encryption on.
+  # Back it up: if it changes, users with encryption on cannot read their content until they sign out and in again.
   "ENCRYPTION_MASTER_KEY=${encryption_key}",
   # First admin: set ADMIN_EMAIL + ADMIN_PASSWORD to skip /register/init,
   # or leave them empty and enter SETUP_TOKEN there.
