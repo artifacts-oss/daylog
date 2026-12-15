@@ -4,7 +4,6 @@ import { connection } from 'next/server';
 import { getTranslations } from 'next-intl/server';
 import getVersion from '@/app/(authenticated)/lib/version';
 import { getCurrentSession } from '@/app/login/lib/actions';
-import { validateAllowRegistration } from '@/app/register/lib/actions';
 import PageFooter from '@/components/PageFooter';
 import { isLandingPageEnabled } from '@/lib/landing';
 import LandingPage from './partials/LandingPage';
@@ -21,15 +20,11 @@ export default async function Page() {
     notFound();
   }
 
-  const [{ user }, registrationAllowed] = await Promise.all([
-    getCurrentSession(),
-    validateAllowRegistration().catch(() => false),
-  ]);
+  const { user } = await getCurrentSession();
 
   return (
     <LandingPage
       isLoggedIn={user !== null}
-      registrationAllowed={registrationAllowed}
       version={getVersion()}
       footer={<PageFooter />}
     />

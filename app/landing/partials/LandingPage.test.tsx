@@ -15,7 +15,6 @@ function renderLanding(props: Partial<Parameters<typeof LandingPage>[0]> = {}) {
   return render(
     <LandingPage
       isLoggedIn={false}
-      registrationAllowed={true}
       version="1.4.0"
       footer={<footer>Footer</footer>}
       {...props}
@@ -76,18 +75,12 @@ describe('LandingPage', () => {
     expect(document.getElementById('self-host')).toBeInTheDocument();
   });
 
-  it('points anonymous visitors to registration when it is allowed, without a sign-in link', () => {
+  it('shows no account links to anonymous visitors', () => {
     renderLanding();
 
-    expect(hrefsOf(t.nav.getStarted).every((href) => href === '/register')).toBe(true);
+    expect(screen.queryByRole('link', { name: t.nav.openApp })).not.toBeInTheDocument();
     expect(allHrefs()).not.toContain('/login');
-  });
-
-  it('shows no account link to anonymous visitors when registration is closed', () => {
-    renderLanding({ registrationAllowed: false });
-
-    expect(screen.queryByRole('link', { name: t.nav.getStarted })).not.toBeInTheDocument();
-    expect(allHrefs()).not.toContain('/login');
+    expect(allHrefs()).not.toContain('/register');
   });
 
   it('points signed-in users to the app', () => {
@@ -95,6 +88,7 @@ describe('LandingPage', () => {
 
     expect(hrefsOf(t.nav.openApp).every((href) => href === '/')).toBe(true);
     expect(allHrefs()).not.toContain('/login');
+    expect(allHrefs()).not.toContain('/register');
   });
 
   it('shows the Unsplash photos with photographer credits', () => {

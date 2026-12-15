@@ -904,7 +904,6 @@
     "metaDescription": "Open-Source-Notizen und -Boards zum Selbsthosten, mit Live-Zusammenarbeit, Versionsverlauf und optionaler Verschlüsselung.",
     "nav": {
       "label": "Haupt",
-      "getStarted": "Loslegen",
       "openApp": "daylog öffnen",
       "github": "daylog auf GitHub"
     },

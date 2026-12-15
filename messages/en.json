@@ -904,7 +904,6 @@
     "metaDescription": "Open-source, self-hosted notes and boards with live collaboration, version history and opt-in encryption.",
     "nav": {
       "label": "Main",
-      "getStarted": "Get started",
       "openApp": "Open daylog",
       "github": "daylog on GitHub"
     },

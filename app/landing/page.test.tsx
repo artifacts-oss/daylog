@@ -4,7 +4,6 @@ import Page, { generateMetadata } from './page';
 
 type LandingProps = {
   isLoggedIn: boolean;
-  registrationAllowed: boolean;
   version: string;
   footer?: ReactNode;
 };
@@ -15,7 +14,6 @@ const mocks = vi.hoisted(() => ({
   }),
   connection: vi.fn(async () => undefined),
   getCurrentSession: vi.fn(),
-  validateAllowRegistration: vi.fn(),
   LandingPage: vi.fn((props: LandingProps) => {
     void props;
     return null;
@@ -28,9 +26,6 @@ vi.mock('next-intl/server', () => ({
   getTranslations: vi.fn(async () => (key: string) => key),
 }));
 vi.mock('@/app/login/lib/actions', () => ({ getCurrentSession: mocks.getCurrentSession }));
-vi.mock('@/app/register/lib/actions', () => ({
-  validateAllowRegistration: mocks.validateAllowRegistration,
-}));
 vi.mock('@/components/PageFooter', () => ({ default: () => null }));
 vi.mock('./partials/LandingPage', () => ({ default: mocks.LandingPage }));
 
@@ -38,7 +33,6 @@ describe('Landing page', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     mocks.getCurrentSession.mockResolvedValue({ user: null, session: null });
-    mocks.validateAllowRegistration.mockResolvedValue(true);
   });
 
   afterEach(() => {
@@ -58,17 +52,16 @@ describe('Landing page', () => {
     const element = await Page();
 
     expect(element.type).toBe(mocks.LandingPage);
-    expect(element.props).toMatchObject({ isLoggedIn: false, registrationAllowed: true });
+    expect(element.props).toMatchObject({ isLoggedIn: false });
     expect(element.props.version).toMatch(/^\d+\.\d+\.\d+/);
   });
 
-  it('flags signed-in users and survives a failing settings lookup', async () => {
+  it('flags signed-in users', async () => {
     process.env.LANDING_PAGE_ENABLED = 'true';
     mocks.getCurrentSession.mockResolvedValue({ user: { id: 1 }, session: { id: 's' } });
-    mocks.validateAllowRegistration.mockRejectedValue(new Error('db down'));
     const element = await Page();
 
-    expect(element.props).toMatchObject({ isLoggedIn: true, registrationAllowed: false });
+    expect(element.props).toMatchObject({ isLoggedIn: true });
   });
 
   it('builds translated metadata', async () => {
