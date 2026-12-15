@@ -4,6 +4,7 @@ import messages from '@/messages/en.json';
 import LandingPage from './LandingPage';
 import { INSTALL_COMMANDS } from './InstallSnippet';
 import { LANDING_PHOTOS } from '../lib/photos';
+import { REPOSITORY_URL } from '@/lib/landing';
 
 vi.mock('@/components/LocaleSwitcher', () => ({ default: () => null }));
 vi.mock('@/components/NavThemeToggle', () => ({ default: () => null }));
@@ -57,6 +58,14 @@ describe('LandingPage', () => {
     expect(screen.getAllByText(t.preview.boardNames.journal)).toHaveLength(2);
     expect(screen.getAllByText('48 notes')).toHaveLength(2);
     expect(screen.getByText('Footer')).toBeInTheDocument();
+  });
+
+  it('links the hero to the install steps and the repository', () => {
+    renderLanding();
+
+    expect(screen.getByRole('link', { name: t.hero.installCta })).toHaveAttribute('href', '#self-host');
+    expect(screen.getByRole('link', { name: t.hero.githubCta })).toHaveAttribute('href', REPOSITORY_URL);
+    expect(document.getElementById('self-host')).toBeInTheDocument();
   });
 
   it('points anonymous visitors to registration when it is allowed', () => {

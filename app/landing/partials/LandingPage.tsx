@@ -181,7 +181,7 @@ export default function LandingPage({
         </header>
 
         <main>
-          <LandingHero cta={primaryCta} version={version} />
+          <LandingHero version={version} />
 
           <section id="highlights" className="overflow-hidden border-t border-border">
             <div className="mx-auto max-w-7xl px-4 py-24 md:px-6 md:py-32 lg:px-8">
@@ -297,7 +297,7 @@ export default function LandingPage({
           </section>
 
           {/* Scoped `dark` class: the section keeps the dark tokens over its photo in either theme. */}
-          <section id="self-host" className="dark relative overflow-hidden text-foreground">
+          <section id="self-host" className="dark relative scroll-mt-16 overflow-hidden text-foreground">
             <ParallaxImage
               photo={LANDING_PHOTOS.selfHost}
               alt={t('photos.alt.selfHost')}

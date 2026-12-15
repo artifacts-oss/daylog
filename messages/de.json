@@ -909,7 +909,8 @@
       "eyebrow": "Open Source · Selbst gehostet",
       "title": "Deine Notizen und Boards,",
       "description": "daylog ist ein Markdown-Arbeitsbereich für mehrere Benutzer, den du selbst betreibst: Organisiere Notizen in Boards, bearbeite sie gemeinsam in Echtzeit und behalte jedes Wort unter deiner Kontrolle.",
-      "secondaryCta": "Selbst hosten",
+      "installCta": "Installieren",
+      "githubCta": "Auf GitHub ansehen",
       "meta": "Apache-2.0 · v{version}",
       "titleHighlight": "auf deinem eigenen Server.",
       "chips": {

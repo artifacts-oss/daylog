@@ -1,12 +1,12 @@
 'use client';
 
 import { Button } from '@/components/ui/button';
+import { REPOSITORY_URL } from '@/lib/landing';
 import { FAST } from '@/lib/motion';
 import { motion, type MotionValue, useReducedMotion } from 'framer-motion';
-import { ArrowRight, History, Lock } from 'lucide-react';
+import { ArrowDown, GithubIcon, History, Lock, Terminal } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import Image from 'next/image';
-import Link from 'next/link';
 import { type ReactNode, useRef } from 'react';
 import { LANDING_PHOTOS, photoSrc } from '../lib/photos';
 import LandingPreview from './LandingPreview';
@@ -25,7 +25,6 @@ const AVATARS = [
 ];
 
 type LandingHeroProps = {
-  cta: { href: string; label: string };
   version: string;
 };
 
@@ -59,7 +58,7 @@ function FloatingChip({
   );
 }
 
-export default function LandingHero({ cta, version }: LandingHeroProps) {
+export default function LandingHero({ version }: LandingHeroProps) {
   const t = useTranslations('LandingPage');
   const heroRef = useRef<HTMLElement>(null);
   const previewRef = useRef<HTMLDivElement>(null);
@@ -139,13 +138,17 @@ export default function LandingHero({ cta, version }: LandingHeroProps) {
               className="mt-10 flex flex-col items-center justify-center gap-3 sm:flex-row"
             >
               <Button size="lg" className="group w-full font-bold sm:w-auto" asChild>
-                <Link href={cta.href}>
-                  {cta.label}
-                  <ArrowRight className="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" />
-                </Link>
+                <a href="#self-host">
+                  <Terminal className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {t('hero.installCta')}
+                  <ArrowDown className="ml-2 h-4 w-4 transition-transform group-hover:translate-y-0.5" aria-hidden="true" />
+                </a>
               </Button>
               <Button size="lg" variant="outline" className="w-full bg-card/60 font-bold backdrop-blur-sm sm:w-auto" asChild>
-                <a href="#self-host">{t('hero.secondaryCta')}</a>
+                <a href={REPOSITORY_URL} target="_blank" rel="noopener">
+                  <GithubIcon className="mr-2 h-4 w-4" aria-hidden="true" />
+                  {t('hero.githubCta')}
+                </a>
               </Button>
             </motion.div>
             <motion.p

@@ -909,7 +909,8 @@
       "eyebrow": "Código abierto · Autoalojado",
       "title": "Tus notas y tableros,",
       "description": "daylog es un espacio de trabajo markdown multiusuario que alojas tú mismo: organiza notas en tableros, edita en equipo en tiempo real y mantén cada palabra bajo tu control.",
-      "secondaryCta": "Alójalo tú mismo",
+      "installCta": "Instálalo",
+      "githubCta": "Ver en GitHub",
       "meta": "Apache-2.0 · v{version}",
       "titleHighlight": "en tu propio servidor.",
       "chips": {

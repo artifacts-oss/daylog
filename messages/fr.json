@@ -909,7 +909,8 @@
       "eyebrow": "Open source · Auto-hébergé",
       "title": "Vos notes et tableaux,",
       "description": "daylog est un espace de travail markdown multi-utilisateur que vous hébergez vous-même : organisez vos notes en tableaux, éditez à plusieurs en temps réel et gardez le contrôle de chaque mot.",
-      "secondaryCta": "L'auto-héberger",
+      "installCta": "L'installer",
+      "githubCta": "Voir sur GitHub",
       "meta": "Apache-2.0 · v{version}",
       "titleHighlight": "sur votre propre serveur.",
       "chips": {
