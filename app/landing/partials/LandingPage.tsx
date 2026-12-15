@@ -136,9 +136,11 @@ export default function LandingPage({
 }: LandingPageProps) {
   const t = useTranslations('LandingPage');
 
-  const primaryCta = registrationAllowed
-    ? { href: '/register', label: t('nav.getStarted') }
-    : { href: '/login', label: t('nav.signIn') };
+  const primaryCta = isLoggedIn
+    ? { href: '/', label: t('nav.openApp') }
+    : registrationAllowed
+      ? { href: '/register', label: t('nav.getStarted') }
+      : { href: '/login', label: t('nav.signIn') };
 
   return (
     <MotionConfig reducedMotion="user">
@@ -168,18 +170,14 @@ export default function LandingPage({
               </Button>
               <LocaleSwitcher />
               <NavThemeToggle />
-              {!isLoggedIn && (
-                <>
-                  {primaryCta.href !== '/login' && (
-                    <Button variant="ghost" size="sm" className="hidden sm:inline-flex font-bold" asChild>
-                      <Link href="/login">{t('nav.signIn')}</Link>
-                    </Button>
-                  )}
-                  <Button size="sm" className="ml-1 font-bold" asChild>
-                    <Link href={primaryCta.href}>{primaryCta.label}</Link>
-                  </Button>
-                </>
+              {!isLoggedIn && primaryCta.href !== '/login' && (
+                <Button variant="ghost" size="sm" className="hidden sm:inline-flex font-bold" asChild>
+                  <Link href="/login">{t('nav.signIn')}</Link>
+                </Button>
               )}
+              <Button size="sm" className="ml-1 font-bold" asChild>
+                <Link href={primaryCta.href}>{primaryCta.label}</Link>
+              </Button>
             </div>
           </nav>
         </header>
