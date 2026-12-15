@@ -15,7 +15,6 @@ function renderLanding(props: Partial<Parameters<typeof LandingPage>[0]> = {}) {
   return render(
     <LandingPage
       isLoggedIn={false}
-      registrationAllowed={true}
       version="1.4.0"
       footer={<footer>Footer</footer>}
       {...props}
@@ -25,6 +24,10 @@ function renderLanding(props: Partial<Parameters<typeof LandingPage>[0]> = {}) {
 
 function hrefsOf(name: string) {
   return screen.getAllByRole('link', { name }).map((link) => link.getAttribute('href'));
+}
+
+function allHrefs() {
+  return screen.getAllByRole('link').map((link) => link.getAttribute('href'));
 }
 
 describe('LandingPage', () => {
@@ -72,25 +75,20 @@ describe('LandingPage', () => {
     expect(document.getElementById('self-host')).toBeInTheDocument();
   });
 
-  it('points anonymous visitors to registration when it is allowed', () => {
+  it('shows no account links to anonymous visitors', () => {
     renderLanding();
 
-    expect(hrefsOf(t.nav.getStarted).every((href) => href === '/register')).toBe(true);
-    expect(hrefsOf(t.nav.signIn)).toEqual(['/login']);
+    expect(screen.queryByRole('link', { name: t.nav.openApp })).not.toBeInTheDocument();
+    expect(allHrefs()).not.toContain('/login');
+    expect(allHrefs()).not.toContain('/register');
   });
 
-  it('points anonymous visitors to sign in when registration is closed', () => {
-    renderLanding({ registrationAllowed: false });
-
-    expect(screen.queryByRole('link', { name: t.nav.getStarted })).not.toBeInTheDocument();
-    expect(hrefsOf(t.nav.signIn).every((href) => href === '/login')).toBe(true);
-  });
-
-  it('hides the sign-in and registration links from signed-in users', () => {
+  it('points signed-in users to the app', () => {
     renderLanding({ isLoggedIn: true });
 
-    expect(screen.queryByRole('link', { name: t.nav.getStarted })).not.toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: t.nav.signIn })).not.toBeInTheDocument();
+    expect(hrefsOf(t.nav.openApp).every((href) => href === '/')).toBe(true);
+    expect(allHrefs()).not.toContain('/login');
+    expect(allHrefs()).not.toContain('/register');
   });
 
   it('shows the Unsplash photos with photographer credits', () => {

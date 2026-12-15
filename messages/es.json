@@ -904,8 +904,7 @@
     "metaDescription": "Notas y tableros de código abierto y autoalojados, con colaboración en vivo, historial de versiones y cifrado opcional.",
     "nav": {
       "label": "Principal",
-      "signIn": "Iniciar sesión",
-      "getStarted": "Comenzar",
+      "openApp": "Abrir daylog",
       "github": "daylog en GitHub"
     },
     "hero": {
