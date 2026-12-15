@@ -728,6 +728,9 @@
     "emailPlaceholder": "Saisir l'e-mail",
     "passwordLabel": "Mot de passe",
     "passwordPlaceholder": "Mot de passe",
+    "setupTokenLabel": "Jeton de configuration",
+    "setupTokenPlaceholder": "Collez le jeton de configuration",
+    "setupTokenHelp": "Vous le trouverez dans la variable d'environnement SETUP_TOKEN de votre deploiement.",
     "termsPrefix": "En enregistrant votre premier utilisateur administrateur, vous acceptez les",
     "termsLink": "conditions et politique",
     "termsSuffix": ".",
@@ -741,6 +744,7 @@
       "passwordNumber": "Contenir au moins un chiffre.",
       "passwordSpecial": "Contenir au moins un caractere special.",
       "adminExists": "Un utilisateur administrateur existe deja.",
+      "invalidSetupToken": "Le jeton de configuration n'est pas valide.",
       "unexpectedError": "Une erreur s'est produite lors de la creation de votre compte administrateur."
     }
   },

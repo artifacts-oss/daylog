@@ -20,7 +20,7 @@ export async function setCSRFToken(token: string): Promise<void> {
   cookieStore.set(CSRF_TOKEN_NAME, token, {
     httpOnly: false,
     sameSite: 'strict',
-    secure: process.env.NODE_ENV === 'production',
+    secure: SECURITY_CONFIG.SESSION.COOKIE_SECURE,
     path: '/',
     maxAge: SECURITY_CONFIG.CSRF.COOKIE_EXPIRY_HOURS * 60 * 60,
   });

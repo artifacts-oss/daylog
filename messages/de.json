@@ -728,6 +728,9 @@
     "emailPlaceholder": "E-Mail eingeben",
     "passwordLabel": "Passwort",
     "passwordPlaceholder": "Passwort",
+    "setupTokenLabel": "Setup-Token",
+    "setupTokenPlaceholder": "Setup-Token einfügen",
+    "setupTokenHelp": "Du findest ihn in der Umgebungsvariable SETUP_TOKEN deines Deployments.",
     "termsPrefix": "Mit der Registrierung deines ersten Admin-Benutzers akzeptierst du die",
     "termsLink": "Bedingungen und Richtlinien",
     "termsSuffix": ".",
@@ -741,6 +744,7 @@
       "passwordNumber": "Mindestens eine Zahl enthalten.",
       "passwordSpecial": "Mindestens ein Sonderzeichen enthalten.",
       "adminExists": "Ein Admin-Benutzer existiert bereits.",
+      "invalidSetupToken": "Der Setup-Token ist ungültig.",
       "unexpectedError": "Beim Erstellen deines Admin-Kontos ist ein Fehler aufgetreten."
     }
   },

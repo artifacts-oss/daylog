@@ -55,6 +55,27 @@ describe('InitRegisterForm', () => {
     ).toBeDefined();
   });
 
+  it('hides the setup token field unless required', () => {
+    renderWithIntl(<InitRegisterForm />);
+    expect(screen.queryByLabelText(/Setup token/)).toBeNull();
+  });
+
+  it('shows the setup token field and its error when required', () => {
+    mocks.useActionState.mockReturnValueOnce([
+      { data: {}, errors: { setupToken: ['The setup token is not valid.'] }, message: '', success: false },
+      vi.fn(),
+      false,
+    ]);
+
+    renderWithIntl(<InitRegisterForm requireSetupToken />);
+
+    const input = screen.getByLabelText(/Setup token/);
+    expect(input).toHaveAttribute('name', 'setupToken');
+    expect(input).toBeRequired();
+    expect(screen.getByText(/SETUP_TOKEN environment variable/)).toBeDefined();
+    expect(screen.getByText('The setup token is not valid.')).toBeDefined();
+  });
+
   it('displays error messages when state has errors', () => {
     mocks.useActionState.mockReturnValueOnce([
       {

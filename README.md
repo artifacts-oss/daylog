@@ -1,5 +1,7 @@
 # daylog
 
+**English** | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md)
+
 ![daylog_portrait](resources/readme_logo.png)
 
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=artifacts-oss_daylog&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=artifacts-oss_daylog)
@@ -144,11 +146,13 @@ docker run -d \
  -e DATABASE_URL='postgresql://postgres:<postgres-password>@daylog-db:5432/daylog?schema=public' \
  -e REDIS_URL='redis://:<redis-password>@daylog-redis:6379' \
  -e NEXT_PUBLIC_APP_URL=https://notes.example.com \
- -e ENCRYPTION_MASTER_KEY=<output of: openssl rand -hex 32> \
+ -e ENCRYPTION_MASTER_KEY='<encryption-key>' \
  -e ENVIRONMENT=production \
  -e STORAGE_PATH=/app/storage \
  davidartifacts/daylog:latest
 ```
+
+Replace `<encryption-key>` with the output of `openssl rand -hex 32`, generated once and kept: it must stay the same across restarts and upgrades.
 
 ### Production Installation (npm)
 
@@ -168,7 +172,7 @@ npm install
 ```
 
 3. **Set up environment variables:**
-   Copy `.env.example` and setup your own variables. **Important:** by default daylog uses PostgreSQL, you can change your conection string to any other database engine supported by Prisma ORM. You can follow their [guide](https://www.prisma.io/docs/orm/reference/connection-urls) to achieve this step. daylog also requires a **Redis** instance for real-time collaboration — set `REDIS_URL` (e.g. `redis://localhost:6379`).
+   Copy `.env.example` and setup your own variables. **Important:** daylog uses PostgreSQL: the Prisma schema and migrations are written for it, so set `DATABASE_URL` to a PostgreSQL [connection string](https://www.prisma.io/docs/orm/reference/connection-urls). daylog also requires a **Redis** instance for real-time collaboration — set `REDIS_URL` (e.g. `redis://localhost:6379`).
 
 4. **Initialize the Prisma database:**
 
@@ -209,11 +213,21 @@ pm2 startup
 
 Your daylog application should now be running in a production environment.
 
+### One-click Deploy (Coolify, Dokploy)
+
+Ready-made templates for self-hosted PaaS live in [`deploy/`](deploy/README.md): paste the Coolify compose
+file or import the Dokploy template, and daylog, PostgreSQL and Redis are deployed with generated secrets.
+
 ### Initial Setup
 
 Go to `http://localhost:3000/register/init` to create an admin user.
 
 After creating the admin user, you can log in using the credentials you just created.
+
+To skip that page, set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (and optionally `ADMIN_NAME`) before the first
+start: the admin account is created on start-up and `/register/init` redirects to the login. They are only read
+while no admin exists, so changing the password later in the app is safe. On a server reachable from the
+internet, set `SETUP_TOKEN` too: `/register/init` then asks for it, so nobody else can claim the instance first.
 
 Check the `.env` file to see the available environment variables.
 

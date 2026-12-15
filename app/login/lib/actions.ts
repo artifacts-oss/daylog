@@ -284,7 +284,7 @@ export async function signin(
           cookieStore.set(`enc_pending_key_${record.id}`, wrapped, {
             httpOnly: true,
             sameSite: 'lax',
-            secure: process.env.NODE_ENV === 'production',
+            secure: SECURITY_CONFIG.SESSION.COOKIE_SECURE,
             path: '/',
             maxAge: 300, // 5 minutes
           });
