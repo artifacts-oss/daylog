@@ -31,10 +31,7 @@ export function createResetFormSchema(locale: AppLocale) {
   const messages = getResetMessages(locale);
 
   return z.object({
-    email: z
-      .string()
-      .email({ message: messages.invalidEmail })
-      .trim(),
+    email: z.string().trim().email({ message: messages.invalidEmail }),
   });
 }
 
@@ -44,8 +41,10 @@ export function createSetPasswordFormSchema(locale: AppLocale) {
   return z
     .object({
       token: z.string().min(1),
-      password: z.string().min(8, { message: messages.passwordTooShort }),
-      confirmPassword: z.string(),
+      // Trimmed like every other password field (sign-in trims too), before the length check:
+      // otherwise eight spaces pass, and a padded password could never be used to sign in.
+      password: z.string().trim().min(8, { message: messages.passwordTooShort }),
+      confirmPassword: z.string().trim(),
     })
     .refine((data) => data.password === data.confirmPassword, {
       message: messages.passwordMismatch,

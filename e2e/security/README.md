@@ -17,6 +17,7 @@ code and pass once it was fixed.
 | `cors.test.ts` | Foreign-origin writes reaching route handlers despite the proxy's 403 (`x-middleware-next` leaked) |
 | `csp.test.ts` | Pages without a nonce-based Content-Security-Policy (inline script injection, framing) |
 | `access-control.test.ts` | Anonymous `signupInit` creating admins; `getEntityPublicShare` leaking other users' link tokens |
+| `password-trim.test.ts` | Padded passwords passing the policy and being stored trimmed (`'A1      '` on sign-up, whitespace-only on profile change and reset) |
 
 ## Running locally
 

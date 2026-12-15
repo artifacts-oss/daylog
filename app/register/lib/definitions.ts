@@ -33,17 +33,18 @@ export function createSignupFormSchema(locale: AppLocale) {
   const messages = getRegisterMessages(locale);
 
   return z.object({
-    name: z.string().min(2, { message: messages.nameMin }).trim(),
-    email: z.string().email({ message: messages.invalidEmail }).trim(),
+    // trim() first: checks run in order, so a trailing trim would accept "A1" padded with spaces.
+    name: z.string().trim().min(2, { message: messages.nameMin }),
+    email: z.string().trim().email({ message: messages.invalidEmail }),
     password: z
       .string()
+      .trim()
       .min(8, { message: messages.passwordMin })
       .regex(/[a-zA-Z]/, { message: messages.passwordLetter })
       .regex(/[0-9]/, { message: messages.passwordNumber })
       .regex(/[^a-zA-Z0-9]/, {
         message: messages.passwordSpecial,
-      })
-      .trim(),
+      }),
     terms: z.string({ message: messages.termsRequired }).trim(),
   });
 }
