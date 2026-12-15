@@ -7,11 +7,9 @@ Redis and uploaded files (`/app/storage`).
 | Platform | Files | How to use |
 | --- | --- | --- |
 | [Coolify](https://coolify.io) | [`coolify/docker-compose.yml`](coolify/docker-compose.yml) | Paste into **Docker Compose Empty**, or deploy this repository with the Docker Compose build pack |
-| [Dokploy](https://dokploy.com) | [`dokploy/daylog/`](dokploy/daylog) | Import the template, or create a Compose service from these files |
+| [Dokploy](https://dokploy.com) | [`dokploy/daylog/`](dokploy/daylog) | Deploy it from the template catalog, or create a Compose service from these files |
 
-The image is `davidartifacts/daylog` for `linux/amd64` and `linux/arm64`. The release workflow updates the
-tag in these files on every release. Templates need a release that includes `/api/v1/health`,
-`ADMIN_EMAIL`/`ADMIN_PASSWORD` and `SETUP_TOKEN` (the release after v1.4.0).
+The image is `davidartifacts/daylog` (`linux/amd64` and `linux/arm64`), pinned to the latest release.
 
 ## First admin
 
@@ -47,17 +45,14 @@ compose file and redeploy.
 
 ## Dokploy
 
-1. Create a **Compose** service, open **Advanced → Import**, and paste the template's Base64 configuration
-   (from the Dokploy template catalog or a template preview). Without the catalog, use **Raw** with
+1. If daylog is in your Dokploy template catalog (**Create Service → Template**), deploy it from there: the
+   passwords and keys are generated for you. Otherwise create a **Compose** service, choose **Raw**, paste
    [`dokploy/daylog/docker-compose.yml`](dokploy/daylog/docker-compose.yml) and copy the `env` entries from
    [`template.toml`](dokploy/daylog/template.toml) into **Environment**, replacing the `${...}` helpers with
    values from `openssl rand -hex 16` (passwords), `openssl rand -hex 32` (`ENCRYPTION_MASTER_KEY`) and
    `openssl rand -hex 24` (`SETUP_TOKEN`).
 2. Set `ADMIN_EMAIL` / `ADMIN_PASSWORD` in **Environment** if you want to skip the setup page.
 3. Add a domain for the `daylog` service on port 3000 and **Deploy**.
-
-To submit the template to the catalog, copy `dokploy/daylog/` to `blueprints/daylog/` in
-[Dokploy/templates](https://github.com/Dokploy/templates) and open a pull request.
 
 ## HTTPS and the public URL
 

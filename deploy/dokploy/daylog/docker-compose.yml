@@ -1,4 +1,4 @@
-# Dokploy template (blueprints/daylog). Variables come from template.toml; see deploy/README.md.
+# Dokploy template. Variables come from template.toml; see deploy/README.md.
 services:
   daylog:
     image: davidartifacts/daylog:v1.4.0
