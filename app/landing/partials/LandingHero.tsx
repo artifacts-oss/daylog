@@ -100,18 +100,10 @@ export default function LandingHero({ version }: LandingHeroProps) {
             transition={{ staggerChildren: 0.07 }}
             className="mx-auto max-w-3xl text-center"
           >
-            <motion.p
-              variants={ENTRANCE}
-              transition={FAST}
-              className="inline-flex items-center gap-2 rounded-full border border-border bg-card/80 px-3 py-1 text-[12px] font-medium uppercase tracking-wide text-muted-foreground backdrop-blur-sm"
-            >
-              <span className="h-1.5 w-1.5 rounded-full bg-accent-yellow" aria-hidden="true" />
-              {t('hero.eyebrow')}
-            </motion.p>
             <motion.h1
               variants={ENTRANCE}
               transition={FAST}
-              className="mt-6 text-[40px] font-extrabold leading-[1.05] tracking-tight text-foreground md:text-[64px]"
+              className="text-[40px] font-extrabold leading-[1.05] tracking-tight text-foreground md:text-[64px]"
             >
               {t('hero.title')}{' '}
               <span className="relative isolate inline-block">
