@@ -34,8 +34,9 @@ export function createSigninFormSchema(locale: AppLocale) {
   const messages = getLoginActionMessages(locale);
 
   return z.object({
-    email: z.string().email({ message: messages.invalidEmail }).trim(),
-    password: z.string().min(1, { message: messages.passwordRequired }).trim(),
+    // trim() first: checks run in order, so a trailing trim would accept a whitespace-only value.
+    email: z.string().trim().email({ message: messages.invalidEmail }),
+    password: z.string().trim().min(1, { message: messages.passwordRequired }),
   });
 }
 
@@ -43,7 +44,7 @@ export function createValidateMFAFormSchema(locale: AppLocale) {
   const messages = getLoginActionMessages(locale);
 
   return z.object({
-    password: z.string().min(1, { message: messages.passwordRequired }).trim(),
+    password: z.string().trim().min(1, { message: messages.passwordRequired }),
   });
 }
 

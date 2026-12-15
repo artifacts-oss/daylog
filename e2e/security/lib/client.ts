@@ -20,6 +20,8 @@ export const ACTIONS = {
   signupInit: 'app/register/init/lib/actions.ts#signupInit',
   signup: 'app/register/lib/actions.ts#signup',
   signin: 'app/login/lib/actions.ts#signin',
+  setPassword: 'app/login/reset/lib/actions.ts#setPassword',
+  updatePassword: 'app/(authenticated)/profile/[userId]/lib/actions.ts#updatePassword',
   saveSettings: 'app/(authenticated)/admin/lib/actions.ts#saveSettings',
   createBoard: 'app/(authenticated)/boards/lib/actions.ts#createBoard',
   updateBoard: 'app/(authenticated)/boards/lib/actions.ts#updateBoard',
