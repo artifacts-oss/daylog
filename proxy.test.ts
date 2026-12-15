@@ -284,6 +284,40 @@ describe('proxy', () => {
     });
   });
 
+  describe('/landing', () => {
+    afterEach(() => {
+      delete process.env.LANDING_PAGE_ENABLED;
+    });
+
+    it('is public when LANDING_PAGE_ENABLED is true', async () => {
+      process.env.LANDING_PAGE_ENABLED = 'true';
+      const fetchMock = stubFetch({ session: { user: null } });
+      const response = await proxy(makeRequest('/landing'));
+
+      expect(response.status).toBe(200);
+      expect(fetchMock.mock.calls.some(([url]) => url.includes('/auth/session'))).toBe(false);
+    });
+
+    it.each([undefined, 'false', '1'])(
+      'requires a session when LANDING_PAGE_ENABLED is %s',
+      async (value) => {
+        if (value !== undefined) process.env.LANDING_PAGE_ENABLED = value;
+        stubFetch({ session: { user: null } });
+        const response = await proxy(makeRequest('/landing'));
+
+        expect(location(response)).toBe('/login?callbackUrl=%2Flanding');
+      },
+    );
+
+    it('does not open sub-paths', async () => {
+      process.env.LANDING_PAGE_ENABLED = 'true';
+      stubFetch({ session: { user: null } });
+      const response = await proxy(makeRequest('/landing/x'));
+
+      expect(location(response)).toBe('/login?callbackUrl=%2Flanding%2Fx');
+    });
+  });
+
   it('allows authenticated requests to protected pages', async () => {
     stubFetch();
     expect((await proxy(makeRequest('/boards'))).status).toBe(200);

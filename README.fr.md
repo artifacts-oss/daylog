@@ -51,6 +51,7 @@ Si vous souhaitez utiliser la version stable de daylog, vous la trouverez [ici](
 - **Partage public :** partagez des notes via des liens publics avec mot de passe optionnel, date d'expiration et suivi des consultations.
 - **Tableaux partagés :** partagez des tableaux avec d'autres utilisateurs et collaborez dans un espace communautaire.
 - **Internationalisation :** disponible en anglais, espagnol, français et allemand.
+- **Page d'accueil :** page publique optionnelle sur `/landing`, activée avec `LANDING_PAGE_ENABLED='true'` dans `.env`.
 
 ### Démo
 

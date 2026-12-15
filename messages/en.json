@@ -898,5 +898,183 @@
     "legendMore": "More",
     "onThisDayCount": "{count, plural, one {# memory} other {# memories}}",
     "expiringRange": "7 days"
+  },
+  "LandingPage": {
+    "metaTitle": "daylog — Self-hosted notes and boards",
+    "metaDescription": "Open-source, self-hosted notes and boards with live collaboration, version history and opt-in encryption.",
+    "nav": {
+      "label": "Main",
+      "signIn": "Sign in",
+      "getStarted": "Get started",
+      "openApp": "Open daylog",
+      "github": "daylog on GitHub"
+    },
+    "hero": {
+      "eyebrow": "Open source · Self-hosted",
+      "title": "Your notes and boards,",
+      "description": "daylog is a multi-user markdown workspace you run yourself: organize notes in boards, edit together in real time and keep every word under your control.",
+      "installCta": "Install it",
+      "githubCta": "View on GitHub",
+      "meta": "Apache-2.0 · v{version}",
+      "titleHighlight": "on your own server.",
+      "chips": {
+        "encrypted": "Encrypted at rest",
+        "live": "3 editing now",
+        "history": "Version 12 saved"
+      }
+    },
+    "preview": {
+      "breadcrumb": "Home",
+      "title": "Welcome back",
+      "description": "You have 3 active boards. Here is your recent activity.",
+      "boards": "Boards",
+      "notes": "Recent notes",
+      "boardNames": {
+        "roadmap": "Product roadmap",
+        "journal": "Journal",
+        "wiki": "Homelab wiki"
+      },
+      "noteTitles": {
+        "release": "Release checklist",
+        "standup": "Weekly standup"
+      },
+      "notesCount": "{count, plural, one {# note} other {# notes}}",
+      "updated": "Updated 2m ago",
+      "editing": "2 editing"
+    },
+    "features": {
+      "label": "Features",
+      "title": "Everything a notes app needs, nothing you don't control.",
+      "description": "One Next.js app, PostgreSQL and Redis. No third-party cloud, no lock-in.",
+      "items": {
+        "history": {
+          "title": "Version history",
+          "description": "Every change is tracked: browse past versions and comment on them."
+        },
+        "sharing": {
+          "title": "Public sharing",
+          "description": "Share notes and boards by link, with password, expiry, one-time access and view tracking."
+        },
+        "encryption": {
+          "title": "Field encryption",
+          "description": "Opt-in AES-256-GCM encryption of content, keyed from your password."
+        },
+        "mfa": {
+          "title": "Two-factor auth",
+          "description": "TOTP codes, account lockout and server-side sessions out of the box."
+        },
+        "search": {
+          "title": "Instant search",
+          "description": "Find any board or note from a single keyword."
+        },
+        "storage": {
+          "title": "Your storage",
+          "description": "Local disk or any S3-compatible bucket, with Unsplash image search."
+        }
+      }
+    },
+    "security": {
+      "label": "Privacy first",
+      "title": "Built for data you would not hand to a SaaS.",
+      "description": "Journals, credentials, internal docs: daylog keeps them on hardware you own and adds defense in depth on top.",
+      "points": {
+        "encryption": {
+          "title": "Encrypted at rest.",
+          "description": "Board and note content can be encrypted with a key derived from your password."
+        },
+        "mfa": {
+          "title": "Hardened sign-in.",
+          "description": "TOTP two-factor, rate limiting and lockout after repeated failures."
+        },
+        "sessions": {
+          "title": "Strict sessions.",
+          "description": "Server-side sessions, CSRF tokens and a per-request Content-Security-Policy."
+        },
+        "sharing": {
+          "title": "Controlled sharing.",
+          "description": "Links can require a password, expire, or work only once."
+        }
+      },
+      "cardTitle": "Your server. Your keys.",
+      "cardDescription": "No telemetry, no external accounts. Export all your boards, notes and images as a ZIP from your profile."
+    },
+    "selfHost": {
+      "label": "Self-hosting",
+      "title": "Up and running in three commands.",
+      "description": "Docker Compose starts daylog with PostgreSQL and Redis on a private network.",
+      "steps": {
+        "download": {
+          "title": "Download",
+          "description": "Fetch the compose file and the example environment."
+        },
+        "configure": {
+          "title": "Configure",
+          "description": "Set strong passwords, your public URL and the encryption master key in .env."
+        },
+        "run": {
+          "title": "Run",
+          "description": "Start the stack and open daylog behind your HTTPS reverse proxy."
+        }
+      },
+      "terminal": "Terminal",
+      "copy": "Copy",
+      "copied": "Copied",
+      "docs": "Read the installation guide"
+    },
+    "cta": {
+      "title": "Start writing on your own terms.",
+      "description": "Create your workspace, invite your team and keep full ownership of your notes.",
+      "github": "Star on GitHub"
+    },
+    "showcase": {
+      "label": "Highlights",
+      "title": "Designed around the way you think and work.",
+      "description": "From a quick idea to a shared team wiki: boards keep it organized, the editor keeps it readable and live editing keeps everyone in sync.",
+      "items": {
+        "boards": {
+          "label": "Boards",
+          "title": "Give every project its own space.",
+          "description": "Boards group notes by project, context or folder. Add a cover image, favorite what matters and find anything with a single keyword.",
+          "points": {
+            "one": "Cover images from your uploads or Unsplash",
+            "two": "Favorites, recents and instant search"
+          }
+        },
+        "editor": {
+          "label": "Markdown editor",
+          "title": "Write in plain text, read beautifully.",
+          "description": "A Markdown editor with a formatting toolbar for beginners and shortcuts for everyone else. Images and attachments live right inside the note.",
+          "points": {
+            "one": "Images and file attachments in every note",
+            "two": "Full version history with comments"
+          }
+        },
+        "collaboration": {
+          "label": "Live collaboration",
+          "title": "Edit together, in real time.",
+          "description": "Several people can work on the same note at once, with presence indicators showing who is editing. Share boards with your team or publish notes by link.",
+          "points": {
+            "one": "Presence indicators and live sync over SSE",
+            "two": "Share by link with password, expiry or one-time access"
+          }
+        }
+      },
+      "snippet": {
+        "heading": "Release notes",
+        "done": "Encrypt sessions",
+        "todo": "Ship v1.5"
+      }
+    },
+    "photos": {
+      "by": "Photo by",
+      "on": "on",
+      "alt": {
+        "boards": "Colorful sticky notes pinned to a board",
+        "editor": "Person writing in a notebook next to a laptop and coffee",
+        "collaboration": "Team working together on laptops around a table",
+        "encryption": "Red padlock resting on a computer keyboard",
+        "selfHost": "Network cables connected to a server rack"
+      }
+    }
   }
 }

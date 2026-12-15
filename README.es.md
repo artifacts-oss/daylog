@@ -51,6 +51,7 @@ Si quieres usar la versión estable de daylog, la encuentras [aquí](https://git
 - **Compartir públicamente:** comparte notas mediante enlaces públicos con contraseña opcional, fecha de caducidad y registro de visitas.
 - **Tableros compartidos:** comparte tableros con otros usuarios y colabora en un espacio de comunidad.
 - **Internacionalización:** disponible en inglés, español, francés y alemán.
+- **Landing page:** página pública opcional en `/landing`, activada con `LANDING_PAGE_ENABLED='true'` en `.env`.
 
 ### Demo
 

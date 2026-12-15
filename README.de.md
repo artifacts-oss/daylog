@@ -51,6 +51,7 @@ Wenn du die stabile Version von daylog nutzen möchtest, findest du sie [hier](h
 - **Öffentliches Teilen:** Teile Notizen über öffentliche Links mit optionalem Passwortschutz, Ablaufdatum und Aufruf-Tracking.
 - **Geteilte Boards:** Teile Boards mit anderen Nutzern und arbeite in einem Community-Bereich zusammen.
 - **Internationalisierung:** Verfügbar auf Englisch, Spanisch, Französisch und Deutsch.
+- **Landingpage:** Optionale öffentliche Produktseite unter `/landing`, aktiviert mit `LANDING_PAGE_ENABLED='true'` in `.env`.
 
 ### Demo
 
