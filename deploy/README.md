@@ -1,5 +1,7 @@
 # Deploy templates
 
+**English** | [Español](README.es.md) | [Français](README.fr.md) | [Deutsch](README.de.md)
+
 One-click templates for self-hosted PaaS. Each one deploys daylog, PostgreSQL 16 and Redis 7 with
 generated passwords, an `ENCRYPTION_MASTER_KEY`, a `SETUP_TOKEN` and persistent volumes for the database,
 Redis and uploaded files (`/app/storage`).
@@ -17,8 +19,8 @@ Choose one before the first deploy:
 
 - **From the environment (no setup page):** set `ADMIN_EMAIL` and `ADMIN_PASSWORD` (optionally `ADMIN_NAME`).
   The account is created when the app starts, `/register/init` redirects to the login, and you sign in with
-  those credentials. The password needs 8+ characters (surrounding spaces are ignored) with an ASCII letter (a-z, A-Z), a number and a special character; if it
-  does not meet that, the app log says which variable was rejected and the setup page is shown instead.
+  those credentials. The password needs 8+ characters (surrounding spaces are ignored) with an ASCII letter (a-z, A-Z), a number and a special
+  character; if it does not meet that, the app log says which variable was rejected and the setup page is shown instead.
   The variables are only read while no admin exists, so you can change the password in the app afterwards
   (or clear the variables).
 - **From the setup page:** leave them empty, open the app, and enter the generated `SETUP_TOKEN`
@@ -67,5 +69,5 @@ compose file and redeploy.
 ## Backups
 
 Back up the `daylog-postgres` and `daylog-storage` volumes, and keep a copy of `ENCRYPTION_MASTER_KEY`:
-if it changes, users who enabled encryption cannot read their content until they sign out and in again. With S3 configured, uploads go to the bucket instead of
-`daylog-storage`.
+if it changes, users who enabled encryption cannot read their content until they sign out and in again.
+With S3 configured, uploads go to the bucket instead of `daylog-storage`.

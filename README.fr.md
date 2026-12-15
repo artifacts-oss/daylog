@@ -217,7 +217,7 @@ Votre application daylog devrait maintenant tourner en production.
 
 ### Déploiement en un clic (Coolify, Dokploy)
 
-Des templates prêts à l'emploi pour les PaaS auto-hébergés se trouvent dans [`deploy/`](deploy/README.md) : collez le compose
+Des templates prêts à l'emploi pour les PaaS auto-hébergés se trouvent dans [`deploy/`](deploy/README.fr.md) : collez le compose
 Coolify ou importez le template Dokploy, et daylog, PostgreSQL et Redis sont déployés avec des secrets générés.
 
 ### Configuration initiale

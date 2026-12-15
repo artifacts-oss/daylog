@@ -217,7 +217,7 @@ Deine daylog-Anwendung sollte jetzt in einer Produktionsumgebung laufen.
 
 ### Ein-Klick-Deployment (Coolify, Dokploy)
 
-Fertige Templates für selbst gehostete PaaS liegen in [`deploy/`](deploy/README.md): Füge die Coolify-Compose-Datei ein
+Fertige Templates für selbst gehostete PaaS liegen in [`deploy/`](deploy/README.de.md): Füge die Coolify-Compose-Datei ein
 oder importiere das Dokploy-Template, und daylog, PostgreSQL und Redis werden mit generierten Secrets bereitgestellt.
 
 ### Ersteinrichtung
