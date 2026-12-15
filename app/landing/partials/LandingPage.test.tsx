@@ -27,6 +27,10 @@ function hrefsOf(name: string) {
   return screen.getAllByRole('link', { name }).map((link) => link.getAttribute('href'));
 }
 
+function allHrefs() {
+  return screen.getAllByRole('link').map((link) => link.getAttribute('href'));
+}
+
 describe('LandingPage', () => {
   beforeAll(() => {
     Object.assign(navigator, { clipboard: { writeText: vi.fn(async () => undefined) } });
@@ -72,25 +76,25 @@ describe('LandingPage', () => {
     expect(document.getElementById('self-host')).toBeInTheDocument();
   });
 
-  it('points anonymous visitors to registration when it is allowed', () => {
+  it('points anonymous visitors to registration when it is allowed, without a sign-in link', () => {
     renderLanding();
 
     expect(hrefsOf(t.nav.getStarted).every((href) => href === '/register')).toBe(true);
-    expect(hrefsOf(t.nav.signIn)).toEqual(['/login']);
+    expect(allHrefs()).not.toContain('/login');
   });
 
-  it('points anonymous visitors to sign in when registration is closed', () => {
+  it('shows no account link to anonymous visitors when registration is closed', () => {
     renderLanding({ registrationAllowed: false });
 
     expect(screen.queryByRole('link', { name: t.nav.getStarted })).not.toBeInTheDocument();
-    expect(hrefsOf(t.nav.signIn).every((href) => href === '/login')).toBe(true);
+    expect(allHrefs()).not.toContain('/login');
   });
 
   it('points signed-in users to the app', () => {
     renderLanding({ isLoggedIn: true });
 
     expect(hrefsOf(t.nav.openApp).every((href) => href === '/')).toBe(true);
-    expect(screen.queryByRole('link', { name: t.nav.signIn })).not.toBeInTheDocument();
+    expect(allHrefs()).not.toContain('/login');
   });
 
   it('shows the Unsplash photos with photographer credits', () => {

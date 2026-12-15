@@ -904,7 +904,6 @@
     "metaDescription": "Notes et tableaux open source et auto-hébergés, avec collaboration en direct, historique des versions et chiffrement optionnel.",
     "nav": {
       "label": "Principale",
-      "signIn": "Se connecter",
       "getStarted": "Commencer",
       "openApp": "Ouvrir daylog",
       "github": "daylog sur GitHub"
