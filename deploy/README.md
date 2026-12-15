@@ -12,6 +12,9 @@ Redis and uploaded files (`/app/storage`).
 | [Dokploy](https://dokploy.com) | [`dokploy/daylog/`](dokploy/daylog) | Deploy it from the template catalog, or create a Compose service from these files |
 
 The image is `davidartifacts/daylog` (`linux/amd64` and `linux/arm64`), pinned to the latest release.
+The templates require **daylog 1.5.0 or later**: 1.4.0 and earlier lack `/api/v1/health` (the container never turns
+healthy) and ignore `ADMIN_EMAIL`, `ADMIN_PASSWORD` and `SETUP_TOKEN` (anyone who opens `/register/init` first becomes admin).
+If the image tag is `v1.4.0` or lower, do not deploy them.
 
 ## First admin
 

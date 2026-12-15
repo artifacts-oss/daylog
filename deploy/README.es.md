@@ -14,6 +14,9 @@ Redis y los archivos subidos (`/app/storage`).
 | [Dokploy](https://dokploy.com) | [`dokploy/daylog/`](dokploy/daylog) | Despliégalo desde el catálogo de templates, o crea un servicio Compose con estos archivos |
 
 La imagen es `davidartifacts/daylog` (`linux/amd64` y `linux/arm64`), fijada a la última release.
+Los templates requieren **daylog 1.5.0 o posterior**: la 1.4.0 y anteriores no tienen `/api/v1/health` (el contenedor nunca
+pasa a healthy) e ignoran `ADMIN_EMAIL`, `ADMIN_PASSWORD` y `SETUP_TOKEN` (quien abra primero `/register/init` se convierte en admin).
+Si el tag de la imagen es `v1.4.0` o inferior, no los despliegues.
 
 ## Primer administrador
 
