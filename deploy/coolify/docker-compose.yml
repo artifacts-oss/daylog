@@ -10,7 +10,7 @@
 
 services:
   daylog:
-    image: davidartifacts/daylog:v1.4.0
+    image: davidartifacts/daylog:v1.5.0
     environment:
       - SERVICE_URL_DAYLOG_3000
       - NEXT_PUBLIC_APP_URL=${SERVICE_URL_DAYLOG_3000}
