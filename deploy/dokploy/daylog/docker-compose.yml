@@ -1,4 +1,4 @@
-# Dokploy template. Variables come from template.toml; see deploy/README.md.
+# Dokploy template. Variables come from template.toml; see https://github.com/artifacts-oss/daylog/blob/main/deploy/README.md
 services:
   daylog:
     image: davidartifacts/daylog:v1.5.0
@@ -42,7 +42,7 @@ services:
       start_period: 60s
 
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16.16-alpine
     restart: unless-stopped
     environment:
       - POSTGRES_USER=${POSTGRES_USER}
@@ -57,7 +57,7 @@ services:
       retries: 10
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine
     restart: unless-stopped
     command: ["redis-server", "--requirepass", "${REDIS_PASSWORD}"]
     environment:
