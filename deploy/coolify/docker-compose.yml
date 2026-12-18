@@ -56,7 +56,7 @@ services:
       start_period: 60s
 
   postgres:
-    image: postgres:16-alpine
+    image: postgres:16.16-alpine
     environment:
       - POSTGRES_USER=${SERVICE_USER_POSTGRES}
       - POSTGRES_PASSWORD=${SERVICE_PASSWORD_POSTGRES}
@@ -70,7 +70,7 @@ services:
       retries: 10
 
   redis:
-    image: redis:7-alpine
+    image: redis:7.4.12-alpine
     command: ["redis-server", "--requirepass", "${SERVICE_PASSWORD_REDIS}"]
     environment:
       - REDISCLI_AUTH=${SERVICE_PASSWORD_REDIS}
