@@ -5,6 +5,7 @@
 ![daylog_portrait](resources/readme_logo.png)
 
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=artifacts-oss_daylog&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=artifacts-oss_daylog)
+[![Docker Pulls](https://img.shields.io/docker/pulls/davidartifacts/daylog)](https://hub.docker.com/r/davidartifacts/daylog)
 
 ✨ A board based simple text and markdown notes web application.
 
