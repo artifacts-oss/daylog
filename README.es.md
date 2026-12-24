@@ -15,6 +15,10 @@
 
 Si quieres usar la versión estable de daylog, la encuentras [aquí](https://github.com/artifacts-oss/daylog/releases). Ten en cuenta que la rama main siempre está en desarrollo y puede no ser estable.
 
+### Registro de cambios
+
+Consulta las novedades de cada versión en el [changelog de daylog](https://daylog-changelog.artifacts.mx).
+
 ### ¿Para quién es?
 
 **Personas que cuidan su privacidad**

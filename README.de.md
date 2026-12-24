@@ -15,6 +15,10 @@
 
 Wenn du die stabile Version von daylog nutzen möchtest, findest du sie [hier](https://github.com/artifacts-oss/daylog/releases). Beachte, dass der main-Branch ständig in Entwicklung ist und nicht stabil sein muss.
 
+### Änderungsprotokoll
+
+Die Neuerungen jeder Version findest du im [Changelog von daylog](https://daylog-changelog.artifacts.mx).
+
 ### Für wen ist es gedacht?
 
 **Datenschutzbewusste Menschen**

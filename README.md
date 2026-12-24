@@ -13,6 +13,10 @@
 
 If you want to use the stable version of daylog, you can find it [here](https://github.com/artifacts-oss/daylog/releases). Keep in mind that main branch is always in development and may not be stable.
 
+### Changelog
+
+See what's new in each release in the [daylog changelog](https://daylog-changelog.artifacts.mx).
+
 ### Who is it for?
 
 **Privacy-conscious individuals**
