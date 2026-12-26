@@ -185,11 +185,12 @@ export async function deleteNote(note: Note): Promise<Note | null> {
 
 export async function getNotesCount(boardId?: number | null): Promise<number> {
   const { user } = await getCurrentSession();
+  if (!user) return 0;
   const count = await prisma.note.count({
     where:
       boardId === null
-        ? { boards: { userId: user?.id } }
-        : { boards: { id: boardId, userId: user?.id } },
+        ? { boards: { userId: user.id } }
+        : { boards: { id: boardId, userId: user.id } },
   });
   return count;
 }
@@ -247,10 +248,12 @@ export async function setUserNotesSort(sort: string): Promise<void> {
 
 export async function getNote(noteId: number): Promise<Note | null> {
   const { user } = await getCurrentSession();
+  // Prisma drops undefined filters, so a missing user or id would match any note.
+  if (!user || !Number.isInteger(noteId)) return null;
   const note = await prisma.note.findFirst({
-    where: { id: noteId, boards: { userId: user?.id } },
+    where: { id: noteId, boards: { userId: user.id } },
   });
-  if (!note || !user?.encryptionEnabled) return note;
+  if (!note || !user.encryptionEnabled) return note;
   const key = await getCurrentSessionKey();
   if (!key) return note;
   return decryptNoteFields(note, key);
