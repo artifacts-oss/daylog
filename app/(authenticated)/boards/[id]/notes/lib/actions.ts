@@ -248,7 +248,6 @@ export async function setUserNotesSort(sort: string): Promise<void> {
 
 export async function getNote(noteId: number): Promise<Note | null> {
   const { user } = await getCurrentSession();
-  // Prisma drops undefined filters, so a missing user or id would match any note.
   if (!user || !Number.isInteger(noteId)) return null;
   const note = await prisma.note.findFirst({
     where: { id: noteId, boards: { userId: user.id } },
