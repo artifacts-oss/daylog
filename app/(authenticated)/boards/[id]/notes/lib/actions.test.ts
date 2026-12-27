@@ -279,6 +279,22 @@ describe('Note Actions', () => {
     });
   });
 
+  it('returns null from getNote when unauthenticated or noteId is not an integer', async () => {
+    mocks.getCurrentSession.mockResolvedValue({ user: null });
+    expect(await getNote(1)).toBeNull();
+
+    mocks.getCurrentSession.mockResolvedValue({ user });
+    expect(await getNote(undefined as unknown as number)).toBeNull();
+    expect(await getNote(1.5)).toBeNull();
+    expect(prismaMock.note.findFirst).not.toHaveBeenCalled();
+  });
+
+  it('returns 0 from getNotesCount when unauthenticated', async () => {
+    mocks.getCurrentSession.mockResolvedValue({ user: null });
+    expect(await getNotesCount(null)).toBe(0);
+    expect(prismaMock.note.count).not.toHaveBeenCalled();
+  });
+
   it('should get notes count', async () => {
     const boardId = 1;
     const notesCount = 2;
